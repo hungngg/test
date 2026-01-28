@@ -1,0 +1,3179 @@
+<!doctype html>
+<html lang="vi" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EduScience - Thư viện số Khoa học</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+    
+    * {
+      font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    }
+    
+    .card-hover {
+      transition: all 0.3s ease;
+    }
+    
+    .card-hover:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+    }
+    
+    .character-float {
+      animation: float 3s ease-in-out infinite;
+    }
+    
+    @keyframes float {
+      0%, 100% {
+        transform: translateY(0px);
+      }
+      50% {
+        transform: translateY(-15px);
+      }
+    }
+    
+    .btn-primary {
+      transition: all 0.2s ease;
+    }
+    
+    .btn-primary:hover {
+      transform: scale(1.05);
+    }
+    
+    .loading-spinner {
+      border: 3px solid rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      border-top-color: white;
+      width: 20px;
+      height: 20px;
+      animation: spin 0.8s linear infinite;
+    }
+    
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .icon-selector-wrapper {
+      position: relative;
+      margin-top: 12px;
+    }
+
+    .icon-selector-container {
+      max-height: 200px;
+      overflow-y: auto;
+      border-radius: 8px;
+      border: 2px solid #e5e7eb;
+      padding: 8px;
+      scroll-behavior: smooth;
+    }
+
+    .icon-selector {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .icon-option {
+      padding: 12px;
+      border: 2px solid transparent;
+      border-radius: 8px;
+      cursor: pointer;
+      text-align: center;
+      font-size: 24px;
+      transition: all 0.2s ease;
+    }
+
+    .icon-option:hover {
+      transform: scale(1.1);
+    }
+
+    .icon-option.selected {
+      border-color: #3b82f6;
+      background-color: rgba(59, 130, 246, 0.1);
+    }
+
+    .scroll-btn {
+      position: absolute;
+      right: 8px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background-color: #3b82f6;
+      color: white;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      z-index: 10;
+      transition: all 0.2s ease;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+
+    .scroll-btn:hover {
+      background-color: #2563eb;
+      transform: scale(1.1);
+}
+
+    .scroll-btn-up {
+      top: -40px;
+    }
+
+    .scroll-btn-down {
+      bottom: -40px;
+    }
+
+    .character-image {
+      mix-blend-mode: multiply;
+      background: transparent;
+    }
+
+    .holographic-card {
+      position: relative;
+      background: linear-gradient(135deg, #0066cc 0%, #0052a3 50%, #003d7a 100%);
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0, 102, 204, 0.4);
+    }
+
+    .holographic-card::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(
+        120deg,
+        transparent 0%,
+        transparent 30%,
+        rgba(100, 200, 255, 0.15) 40%,
+        rgba(64, 224, 208, 0.25) 50%,
+        rgba(138, 43, 226, 0.15) 60%,
+        transparent 70%,
+        transparent 100%
+      );
+      animation: none;
+    }
+
+    .holographic-card::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: 
+        radial-gradient(ellipse at 20% 30%, rgba(0, 191, 255, 0.25) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 70%, rgba(138, 43, 226, 0.2) 0%, transparent 50%),
+        radial-gradient(ellipse at 50% 50%, rgba(64, 224, 208, 0.15) 0%, transparent 60%);
+      animation: none;
+      pointer-events: none;
+    }
+
+    .card-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    .holographic-header {
+      position: relative;
+      background: linear-gradient(135deg, #0066cc 0%, #0052a3 50%, #003d7a 100%);
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0, 102, 204, 0.4);
+    }
+
+    .holographic-header::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(
+        45deg,
+        transparent 30%,
+        rgba(64, 224, 208, 0.3) 50%,
+        transparent 70%
+      );
+      animation: none;
+    }
+
+    .holographic-header::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: 
+        radial-gradient(circle at 20% 50%, rgba(0, 191, 255, 0.4) 0%, transparent 50%),
+        radial-gradient(circle at 80% 50%, rgba(138, 43, 226, 0.3) 0%, transparent 50%);
+      animation: none;
+      pointer-events: none;
+    }
+
+    .header-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    .holographic-text {
+      color: white;
+      text-shadow: 
+        0 0 10px rgba(100, 200, 255, 0.8),
+        0 0 20px rgba(100, 200, 255, 0.5),
+        0 0 30px rgba(100, 200, 255, 0.3);
+    }
+
+    .holographic-subtitle {
+      color: rgba(255, 255, 255, 0.9);
+      text-shadow: 
+        0 0 8px rgba(150, 220, 255, 0.6),
+        0 0 15px rgba(150, 220, 255, 0.4);
+    }
+
+    .sidebar {
+      position: fixed;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 200px;
+background: linear-gradient(180deg, #0066cc 0%, #0052a3 50%, #003d7a 100%);
+      box-shadow: 4px 0 20px rgba(0, 0, 0, 0.15);
+      z-index: 100;
+      overflow-y: auto;
+      overflow-x: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .sidebar.hidden {
+      display: none;
+    }
+
+    .sidebar-character {
+      position: fixed;
+      left: 20px;
+      bottom: 20px;
+      width: 160px;
+      z-index: 150;
+      pointer-events: none;
+    }
+
+    .main-content {
+      margin-left: 200px;
+      width: calc(100% - 200px);
+      min-height: 100%;
+      max-width: calc(100vw - 200px);
+      overflow-x: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .main-content.full-width {
+      margin-left: 0;
+      width: 100%;
+      max-width: 100vw;
+    }
+    
+    body {
+      overflow-x: hidden;
+    }
+    
+    html {
+      overflow-x: hidden;
+    }
+
+    .breadcrumb-nav {
+      display: none;
+      padding: 14px 20px;
+      background: linear-gradient(135deg, #0066cc, #0052a3);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      align-items: center;
+      gap: 16px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .mobile-nav {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      background: linear-gradient(135deg, #0066cc, #0052a3);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+      z-index: 200;
+      padding: 12px 16px;
+    }
+
+    .mobile-nav-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .mobile-menu-btn {
+      background: rgba(255, 255, 255, 0.2);
+      border: none;
+      color: white;
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 20px;
+      backdrop-filter: blur(10px);
+    }
+
+    .mobile-menu-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 250;
+    }
+
+    .mobile-menu-panel {
+      position: fixed;
+      top: 0;
+      left: -100%;
+      bottom: 0;
+      width: 280px;
+      background: linear-gradient(180deg, #0066cc 0%, #0052a3 50%, #003d7a 100%);
+      box-shadow: 4px 0 20px rgba(0, 0, 0, 0.3);
+      z-index: 300;
+      overflow-y: auto;
+      transition: left 0.3s ease;
+    }
+
+    .mobile-menu-panel.open {
+      left: 0;
+    }
+
+    .mobile-menu-close {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .mobile-menu-close button {
+      background: rgba(255, 255, 255, 0.2);
+      border: none;
+      color: white;
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 18px;
+    }
+
+    .mobile-auth-info {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 16px;
+    }
+
+    .mobile-user-info {
+      flex: 1;
+min-width: 0;
+    }
+
+    .mobile-logout-btn {
+      flex-shrink: 0;
+      background: rgba(239, 68, 68, 0.9);
+      border: none;
+      color: white;
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+      white-space: nowrap;
+      box-shadow: 0 0 10px rgba(239, 68, 68, 0.4);
+    }
+
+    .breadcrumb-content {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      whitespace: nowrap;
+    }
+
+    .breadcrumb-auth {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+      margin-left: auto;
+      padding-left: 16px;
+    }
+
+    @media (min-width: 769px) {
+      .breadcrumb-nav.show {
+        position: fixed;
+        top: 0;
+        left: 200px;
+        right: 0;
+        z-index: 50;
+      }
+
+      .main-content.logged-in {
+        padding-top: 80px;
+      }
+    }
+
+    .breadcrumb-nav a {
+      color: rgba(255, 255, 255, 0.95);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      padding: 8px 14px;
+      border-radius: 8px;
+      transition: all 0.2s ease;
+      font-weight: 500;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .breadcrumb-nav a:active {
+      background: rgba(255, 255, 255, 0.2);
+      transform: scale(0.96);
+    }
+
+    .breadcrumb-nav .separator {
+      color: rgba(255, 255, 255, 0.7);
+      margin: 0 6px;
+      font-size: 14px;
+    }
+
+    .breadcrumb-nav .current {
+      color: white;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.15);
+      padding: 8px 14px;
+      border-radius: 8px;
+    }
+
+    .sidebar-nav-item {
+      padding: 10px 14px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      border-left: 3px solid transparent;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .sidebar-nav-item:hover {
+      background-color: rgba(255, 255, 255, 0.1);
+      border-left-color: rgba(255, 255, 255, 0.5);
+    }
+
+    .sidebar-nav-item.active {
+      background-color: rgba(255, 255, 255, 0.15);
+      border-left-color: white;
+    }
+
+    .sidebar-nav-item .icon {
+      font-size: 16px;
+      width: 20px;
+      text-align: center;
+    }
+
+    .sidebar-section-title {
+      padding: 14px 14px 8px 14px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: rgba(255, 255, 255, 0.6);
+    }
+
+    .sidebar-brand {
+      padding: 16px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .holographic-subject-card {
+      position: relative;
+      background: linear-gradient(135deg, #4da6ff 0%, #3d8fe6 50%, #2d7acc 100%);
+      overflow: hidden;
+      box-shadow: 0 4px 15px rgba(0, 102, 204, 0.25);
+    }
+
+    .holographic-subject-card::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+background: linear-gradient(
+        45deg,
+        transparent 30%,
+        rgba(64, 224, 208, 0.12) 50%,
+        transparent 70%
+      );
+      animation: none;
+    }
+
+    .holographic-subject-card::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: 
+        radial-gradient(circle at 20% 50%, rgba(0, 191, 255, 0.18) 0%, transparent 50%),
+        radial-gradient(circle at 80% 50%, rgba(138, 43, 226, 0.12) 0%, transparent 50%);
+      animation: none;
+      pointer-events: none;
+    }
+
+    .resource-link {
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .resource-link:active {
+      opacity: 0.8;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 24px;
+      border-radius: 16px;
+      border: 2px dashed #cbd5e1;
+      background: rgba(203, 213, 225, 0.1);
+    }
+
+    .resource-card {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      border: 2px solid transparent;
+    }
+
+    .resource-card:hover {
+      transform: translateY(-6px) scale(1.02);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+    }
+
+    .study-guide {
+      background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 50%, #bae6fd 100%);
+      border: 2px solid #0ea5e9;
+      border-radius: 24px;
+      padding: 32px;
+      margin: 32px 0;
+      box-shadow: 0 8px 24px rgba(14, 165, 233, 0.2);
+    }
+
+    .chapter-resources-section {
+      background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 50%, #6ee7b7 100%);
+      border: 3px solid #10b981;
+      border-radius: 24px;
+      padding: 32px;
+      margin: 32px 0;
+      box-shadow: 0 8px 24px rgba(16, 185, 129, 0.25);
+    }
+
+    .lessons-section {
+      background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 50%, #93c5fd 100%);
+      border: 3px solid #3b82f6;
+      border-radius: 24px;
+      padding: 32px;
+      margin: 32px 0;
+      box-shadow: 0 8px 24px rgba(59, 130, 246, 0.25);
+    }
+
+    .section-title-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 100%);
+      padding: 12px 28px;
+      border-radius: 16px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+      border: 2px solid rgba(255, 255, 255, 0.8);
+    }
+
+    .add-resource-btn-emerald {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: white;
+      border: none;
+      box-shadow: 0 4px 16px rgba(16, 185, 129, 0.3);
+      transition: all 0.3s ease;
+    }
+
+    .add-resource-btn-emerald:hover {
+      background: linear-gradient(135deg, #059669 0%, #047857 100%);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+    }
+
+    .add-lesson-btn-blue {
+      background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+      color: white;
+      border: none;
+box-shadow: 0 4px 16px rgba(59, 130, 246, 0.3);
+      transition: all 0.3s ease;
+    }
+
+    .add-lesson-btn-blue:hover {
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+    }
+
+    .study-step {
+      background: white;
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      border-left: 5px solid;
+      transition: all 0.3s ease;
+    }
+
+    .study-step:hover {
+      transform: translateX(8px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+    }
+
+    .study-step.step-1 {
+      border-left-color: #3b82f6;
+    }
+
+    .study-step.step-2 {
+      border-left-color: #10b981;
+    }
+
+    .study-step.step-3 {
+      border-left-color: #f59e0b;
+    }
+
+    .step-number {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      font-weight: 800;
+      font-size: 18px;
+      color: white;
+      margin-right: 12px;
+    }
+
+    .step-1 .step-number {
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+    }
+
+    .step-2 .step-number {
+      background: linear-gradient(135deg, #10b981, #059669);
+    }
+
+    .step-3 .step-number {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+    }
+
+    .holographic-resource-card {
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .holographic-resource-card::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(
+        45deg,
+        transparent 30%,
+        rgba(255, 255, 255, 0.1) 50%,
+        transparent 70%
+      );
+      animation: none;
+    }
+
+    .holographic-resource-card::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: 
+        radial-gradient(circle at 20% 50%, rgba(255, 255, 255, 0.15) 0%, transparent 50%),
+        radial-gradient(circle at 80% 50%, rgba(255, 255, 255, 0.1) 0%, transparent 50%);
+      animation: none;
+      pointer-events: none;
+    }
+
+    .holographic-resource-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+    }
+
+    .glass-icon-container {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 64px;
+      height: 64px;
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 16px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+    }
+
+    .lesson-resource-card {
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .lesson-resource-card::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(
+        45deg,
+        transparent 30%,
+        rgba(255, 255, 255, 0.1) 50%,
+        transparent 70%
+      );
+      animation: none;
+    }
+
+    .lesson-resource-card::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: 
+        radial-gradient(circle at 20% 50%, rgba(255, 255, 255, 0.15) 0%, transparent 50%),
+        radial-gradient(circle at 80% 50%, rgba(255, 255, 255, 0.1) 0%, transparent 50%);
+      animation: none;
+      pointer-events: none;
+    }
+
+    .lesson-resource-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4);
+    }
+
+    .glass-btn {
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(10px);
+      transition: all 0.2s ease;
+    }
+
+    .glass-btn:hover {
+      background: rgba(255, 255, 255, 0.25);
+      transform: scale(1.05);
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        display: none !important;
+      }
+
+      .sidebar-character {
+        display: none !important;
+      }
+
+      .main-content {
+        margin-left: 0 !important;
+        width: 100% !important;
+        max-width: 100vw !important;
+      }
+
+      .main-content.full-width {
+        margin-left: 0 !important;
+        width: 100% !important;
+        max-width: 100vw !important;
+      }
+
+      .main-content.logged-in {
+        padding-top: 120px !important;
+      }
+
+      .breadcrumb-nav.show {
+        display: flex !important;
+      }
+
+      .mobile-nav.show {
+        display: block !important;
+      }
+    }
+
+    @media (min-width: 769px) {
+      .mobile-only {
+        display: none !important;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .desktop-only {
+        display: none !important;
+      }
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+ </head>
+ <body class="h-full">
+  <div id="mobileNav" class="mobile-nav">
+   <div class="mobile-nav-header"><button id="mobileMenuBtn" class="mobile-menu-btn">☰</button>
+    <h2 class="font-bold holographic-text" style="font-size: 18px;">📚 EduScience</h2>
+    <div style="width: 44px;"></div>
+   </div>
+   <div id="mobileAuthInfo" class="mobile-auth-info"></div>
+  </div>
+  <div id="mobileMenuOverlay" class="mobile-menu-overlay"></div>
+  <div id="mobileMenuPanel" class="mobile-menu-panel"></div>
+  <nav id="sidebar" class="sidebar"></nav>
+  <div id="sidebarCharacter" class="sidebar-character"></div>
+  <div id="breadcrumbNav" class="breadcrumb-nav"></div>
+  <div id="app" class="w-full h-full overflow-auto main-content"></div>
+  <script>
+     const SCRIPT_URL = "https://docs.google.com/spreadsheets/d/1UXQMiKA_BQfl6s2Lf8wIPa5EcF5t9aIKTzIWH2r0mS8/edit?usp=sharing";
+     async function handleRegister() {
+            const u = document.getElementById('r-user').value.trim();
+            const p = document.getElementById('r-pass').value.trim();
+            if(!u || !p) return alert("Vui lòng điền đầy đủ!");
+            const btn = document.getElementById('auth-btn');
+            btn.innerText = "ĐANG XỬ LÝ...";
+            btn.disabled = true;
+            try {
+                const response = await fetch(SCRIPT_URL, {
+                    method: "POST",
+                    body: JSON.stringify({ action: "register", u, p }),
+                    redirect: "follow"
+                });
+                const result = await response.text();
+                if (result.includes("exists")) { alert("Tài khoản đã tồn tại"); } 
+                else { alert("Đăng ký thành công!"); location.reload(); }
+            } catch (err) { alert("Thông báo: Đang đồng bộ..."); location.reload(); }
+        }
+
+        async function login() {
+            const u = document.getElementById('l-user').value.trim();
+            const p = document.getElementById('l-pass').value.trim();
+            if(u === 'admin' && p === '123') return showApp({u: 'admin', role: 'admin'});
+            const btn = document.getElementById('auth-btn');
+            btn.innerText = "ĐANG XÁC THỰC...";
+            btn.disabled = true;
+            try {
+                const response = await fetch(SCRIPT_URL, {
+                    method: "POST",
+                    body: JSON.stringify({ action: "login", u, p }),
+                    redirect: "follow"
+                });
+                const data = await response.json();
+                if (data && data.u) { showApp(data); } 
+                else { alert("Sai tài khoản!"); }
+            } catch (err) { alert("Lỗi xác thực!"); } 
+            finally { btn.disabled = false; btn.innerText = "BẮT ĐẦU HỌC"; }
+        }
+
+    const defaultConfig = {
+      background_color: "#e0f2fe",
+surface_color: "#f0f9ff",
+      text_color: "#1e293b",
+      primary_action_color: "#3b82f6",
+      secondary_action_color: "#8b5cf6",
+      font_family: "Be Vietnam Pro",
+      font_size: 16,
+      site_title: "EduScience - Thư viện số Khoa học",
+      site_tagline: "Không gian học tập số hiện đại – nơi tri thức khoa học trở nên gần gũi, sinh động và dễ tiếp cận",
+      welcome_title: "Chào mừng đến với EduScience",
+      welcome_description: "Học tập một cách thú vị và hấp dẫn!",
+      add_subject_text: "+ Thêm môn học",
+      add_grade_text: "+ Thêm khối học",
+      add_chapter_text: "+ Thêm chương học",
+      add_lesson_text: "+ Thêm bài học",
+      add_resource_text: "+ Thêm học liệu"
+    };
+
+    const SUBJECT_ICONS = [
+      '🔬', '🧪', '🧫', '🌡️', '⚗️', '🧬', '🦠',
+      '🌎', '🌟', '🌙', '☀️', '🌊', '⚡', '☄️', '🌈',
+      '📐', '📏', '📊', '📈', '📉', '🔢', '➕', '➖', '✖️', '➗',
+      '📖', '📚', '📝', '✍️', '📄', '📃', '📋', '📌', '📜', '📰',
+      '🏛️', '⏳', '🗺️', '🗿', '🗝️', '👑', '⚔️', '🛡️', '🏰',
+      '🎭', '🎪', '🎨', '🖼️', '🎬', '🎤', '🎵', '🎶', '��', '🎸', '🎹',
+      '🖌️', '✏️', '🖊️', '🖍️', '🎲', '🎯', '🎮', '🏆', '🥇',
+      '⚽', '🏀', '🏐', '🏈', '⚾', '🎾', '🏸', '🏓', '🎱', '🏉',
+      '💻', '🖥️', '📱', '⌨️', '🖨️', '💿', '📀', '💾', '🖱️', '💽',
+      '🔧', '🔨', '⚙️', '🔩', '🔦', '💡', '🔋', '🔍', '🔎',
+      '🌳', '🌲', '🌴', '🌵', '🌾', '🌿', '☘️', '🍀', '🍁', '🍂',
+      '🌷', '🌺', '🌸', '🏵️', '🌻', '🌹', '🥀', '🌱', '🍃'
+    ];
+
+    const RESOURCE_ICONS = [
+      '📚', '📖', '📝', '📄', '📃', '📋', '📰', '📜', '📑', '📔',
+      '📕', '📗', '📘', '📙', '📒', '🗒️', '📓', '📁', '📂', '💼',
+      '🎓', '🎯', '🎪', '🎨', '🖼️', '🎬', '🎤', '🎵', '🎶', '🎷',
+      '🎸', '🎹', '🎺', '🎻', '🥁', '🎭', '🖌️', '🖍️',
+      '✏️', '🖊️', '🖋️', '✒️', '🔬', '🧪', '🧫', '🔭', '🌡️', '��',
+      '🔦', '🕯️', '💻', '🖥️', '📱', '⌨️', '🖨️', '🖱️', '💾', '💿',
+      '📀', '🎮', '🕹️', '🎲', '🎯', '📷', '📹', '📺', '📻', '📞',
+      '☎️', '📟', '📠', '📧', '📨', '💌', '📮', '📪', '📫', '📬',
+      '📭', '📢', '📣', '📡', '🔔', '🔕', '🎁', '🎀',
+      '🎊', '🎉', '🎈', '🎏', '🎐', '🏆', '🥇', '🥈', '🥉', '🏅'
+    ];
+
+    const RESOURCE_COLORS = [
+      { name: 'Xanh Dương', value: '#3b82f6', gradient: 'linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)' },
+      { name: 'Tím', value: '#8b5cf6', gradient: 'linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%)' },
+      { name: 'Hồng', value: '#ec4899', gradient: 'linear-gradient(135deg, #ec4899 0%, #db2777 100%)' },
+      { name: 'Đỏ', value: '#ef4444', gradient: 'linear-gradient(135deg, #ef4444 0%, #dc2626 100%)' },
+      { name: 'Cam', value: '#f97316', gradient: 'linear-gradient(135deg, #f97316 0%, #ea580c 100%)' },
+      { name: 'Vàng', value: '#eab308', gradient: 'linear-gradient(135deg, #eab308 0%, #ca8a04 100%)' },
+      { name: 'Xanh Lá', value: '#10b981', gradient: 'linear-gradient(135deg, #10b981 0%, #059669 100%)' },
+{ name: 'Xanh Ngọc', value: '#14b8a6', gradient: 'linear-gradient(135deg, #14b8a6 0%, #0d9488 100%)' },
+      { name: 'Xanh Lam', value: '#06b6d4', gradient: 'linear-gradient(135deg, #06b6d4 0%, #0891b2 100%)' },
+      { name: 'Xám', value: '#6b7280', gradient: 'linear-gradient(135deg, #6b7280 0%, #4b5563 100%)' }
+    ];
+
+    let currentView = 'home';
+    let currentSubjectId = null;
+    let currentGradeId = null;
+    let currentChapterId = null;
+    let currentLessonId = null;
+    let allData = [];
+    let isLoading = false;
+    let isAdminMode = false;
+    let isLoggedIn = false;
+    let currentUsername = null;
+
+    function renderCharacter(size = 120) {
+      return `
+        <img src="https://i.postimg.cc/tTML4xj6/Do-va-Trang-Hoa-Noi-Truyen-Thong-Tiec-Cuoi-Nam-Thu-Moi-Truc-Tuyen-Photoroom.png" 
+             alt="Nhân vật học sinh" 
+             class="character-image"
+             style="width: ${size}px; height: auto; max-height: ${size * 1.5}px; object-fit: contain;"
+             onerror="this.style.display='none'; this.alt='Hình ảnh không khả dụng';">
+      `;
+    }
+
+    function renderSidebarCharacter() {
+      const sidebarCharacter = document.getElementById('sidebarCharacter');
+      if (!sidebarCharacter) return;
+
+      if (!isLoggedIn) {
+        sidebarCharacter.innerHTML = '';
+        return;
+      }
+
+      sidebarCharacter.innerHTML = `
+        <div class="character-float">
+          ${renderCharacter(120)}
+        </div>
+      `;
+    }
+
+    function renderBreadcrumb() {
+      const breadcrumbNav = document.getElementById('breadcrumbNav');
+      const mobileNav = document.getElementById('mobileNav');
+      
+      if (!breadcrumbNav) return;
+
+      const config = getConfig();
+      const fontSize = config.font_size || defaultConfig.font_size;
+
+      if (!isLoggedIn) {
+        breadcrumbNav.innerHTML = '';
+        breadcrumbNav.classList.remove('show');
+        breadcrumbNav.style.display = 'none';
+        if (mobileNav) {
+          mobileNav.classList.remove('show');
+          mobileNav.style.display = 'none';
+        }
+        return;
+      }
+
+      breadcrumbNav.style.display = 'flex';
+      breadcrumbNav.classList.add('show');
+      if (mobileNav) {
+        mobileNav.classList.add('show');
+      }
+
+      let breadcrumbHTML = '';
+
+      if (currentView === 'home') {
+        breadcrumbHTML = `<span class="current" style="font-size: ${fontSize * 0.875}px;">🏠 Trang chủ</span>`;
+      } else {
+        breadcrumbHTML = `<a href="#" data-nav="home" style="font-size: ${fontSize * 0.875}px;">🏠 Trang chủ</a>`;
+      }
+
+      if (currentSubjectId) {
+        const subject = allData.find(item => item.id === currentSubjectId);
+        if (subject) {
+          breadcrumbHTML += `<span class="separator" style="font-size: ${fontSize * 0.875}px;">›</span>`;
+          
+          if (currentView === 'subject' && !currentGradeId) {
+breadcrumbHTML += `<span class="current" style="font-size: ${fontSize * 0.875}px;">${subject.icon || '📖'} ${subject.title}</span>`;
+          } else {
+            breadcrumbHTML += `<a href="#" data-nav="subject" data-id="${currentSubjectId}" style="font-size: ${fontSize * 0.875}px;">${subject.icon || '📖'} ${subject.title}</a>`;
+          }
+        }
+      }
+
+      if (currentGradeId) {
+        const grade = allData.find(item => item.id === currentGradeId);
+        if (grade) {
+          breadcrumbHTML += `<span class="separator" style="font-size: ${fontSize * 0.875}px;">›</span>`;
+          
+          if (currentView === 'grade' && !currentChapterId) {
+            breadcrumbHTML += `<span class="current" style="font-size: ${fontSize * 0.875}px;">🎓 ${grade.title}</span>`;
+          } else {
+            breadcrumbHTML += `<a href="#" data-nav="grade" data-id="${currentGradeId}" style="font-size: ${fontSize * 0.875}px;">🎓 ${grade.title}</a>`;
+          }
+        }
+      }
+
+      if (currentChapterId) {
+        const chapter = allData.find(item => item.id === currentChapterId);
+        if (chapter) {
+          breadcrumbHTML += `<span class="separator" style="font-size: ${fontSize * 0.875}px;">›</span>`;
+          
+          if (currentView === 'chapter' && !currentLessonId) {
+            breadcrumbHTML += `<span class="current" style="font-size: ${fontSize * 0.875}px;">📖 ${chapter.title}</span>`;
+          } else {
+            breadcrumbHTML += `<a href="#" data-nav="chapter" data-id="${currentChapterId}" style="font-size: ${fontSize * 0.875}px;">📖 ${chapter.title}</a>`;
+          }
+        }
+      }
+
+      if (currentLessonId) {
+        const lesson = allData.find(item => item.id === currentLessonId);
+        if (lesson) {
+          breadcrumbHTML += `<span class="separator" style="font-size: ${fontSize * 0.875}px;">›</span>`;
+          breadcrumbHTML += `<span class="current" style="font-size: ${fontSize * 0.875}px;">📝 ${lesson.title}</span>`;
+        }
+      }
+
+      const authHTML = `
+        <div class="breadcrumb-auth">
+          <div class="text-right">
+            <p class="font-semibold holographic-text" style="font-size: ${fontSize * 0.75}px;">
+              👤 ${currentUsername || 'User'} 
+              <span style="background: ${isAdminMode ? 'rgba(239, 68, 68, 0.9)' : 'rgba(34, 197, 94, 0.9)'}; color: white; padding: 2px 8px; border-radius: 4px; font-size: ${fontSize * 0.625}px; margin-left: 6px;">
+                ${isAdminMode ? '👑 Admin' : '📖 Độc giả'}
+              </span>
+            </p>
+          </div>
+          <button id="breadcrumbLogoutBtn" class="btn-primary rounded-lg px-4 py-2 font-medium" 
+                  style="background-color: rgba(239, 68, 68, 0.9); color: white; font-size: ${fontSize * 0.75}px; box-shadow: 0 0 10px rgba(239, 68, 68, 0.4); white-space: nowrap;">
+            Đăng xuất
+          </button>
+        </div>
+      `;
+
+      breadcrumbNav.innerHTML = `
+<div class="breadcrumb-content">${breadcrumbHTML}</div>
+        ${authHTML}
+      `;
+
+      breadcrumbNav.querySelectorAll('[data-nav]').forEach(link => {
+        link.addEventListener('click', (e) => {
+          e.preventDefault();
+          const nav = link.dataset.nav;
+          const id = link.dataset.id;
+
+          if (nav === 'home') {
+            currentView = 'home';
+            currentSubjectId = null;
+            currentGradeId = null;
+            currentChapterId = null;
+            currentLessonId = null;
+          } else if (nav === 'subject') {
+            currentView = 'subject';
+            currentSubjectId = id;
+            currentGradeId = null;
+            currentChapterId = null;
+            currentLessonId = null;
+          } else if (nav === 'grade') {
+            currentView = 'grade';
+            currentGradeId = id;
+            currentChapterId = null;
+            currentLessonId = null;
+          } else if (nav === 'chapter') {
+            currentView = 'chapter';
+            currentChapterId = id;
+            currentLessonId = null;
+          }
+
+          renderBreadcrumb();
+          renderCurrentView();
+        });
+      });
+
+      const logoutBtn = breadcrumbNav.querySelector('#breadcrumbLogoutBtn');
+      if (logoutBtn) {
+        logoutBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          handleLogout();
+        });
+      }
+    }
+
+    const dataHandler = {
+      onDataChanged(data) {
+        allData = data;
+        renderSidebar();
+        renderMobileMenu();
+        renderBreadcrumb();
+        renderCurrentView();
+      }
+    };
+
+    function handleLogin(username, password) {
+      if (username === 'binhantho' && password === '12345678@') {
+        isLoggedIn = true;
+        isAdminMode = true;
+        currentUsername = username;
+        currentView = 'home';
+        return true;
+      } else if (username && password) {
+        isLoggedIn = true;
+        isAdminMode = false;
+        currentUsername = username;
+        currentView = 'home';
+        return true;
+      }
+      return false;
+    }
+
+    function handleLogout() {
+      isLoggedIn = false;
+      isAdminMode = false;
+      currentUsername = null;
+      currentView = 'home';
+      
+      const mainContent = document.getElementById('app');
+      if (mainContent) {
+        mainContent.classList.remove('logged-in');
+        mainContent.classList.add('full-width');
+      }
+      
+      renderMobileNav();
+      renderBreadcrumb();
+      renderCurrentView();
+      renderSidebar();
+      renderSidebarCharacter();
+      renderMobileMenu();
+    }
+
+    function openURL(url) {
+      if (!url) return;
+      
+      try {
+        window.open(url, '_blank', 'noopener,noreferrer');
+      } catch (error) {
+        console.error('Không thể mở URL');
+      }
+    }
+
+    function renderMobileNav() {
+      const mobileNav = document.getElementById('mobileNav');
+const mobileAuthInfo = document.getElementById('mobileAuthInfo');
+      if (!mobileNav || !mobileAuthInfo) return;
+
+      if (!isLoggedIn) {
+        mobileNav.style.display = 'none';
+        mobileNav.classList.remove('show');
+        mobileAuthInfo.innerHTML = '';
+        return;
+      }
+
+      mobileNav.classList.add('show');
+      
+      const config = getConfig();
+      const fontSize = config.font_size || defaultConfig.font_size;
+
+      mobileAuthInfo.innerHTML = `
+        <div class="mobile-user-info">
+          <p class="font-semibold holographic-text" style="font-size: ${fontSize * 0.75}px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+            👤 ${currentUsername || 'User'}
+          </p>
+          <p style="font-size: ${fontSize * 0.625}px; color: rgba(255,255,255,0.9); margin-top: 2px;">
+            <span style="background: ${isAdminMode ? 'rgba(239, 68, 68, 0.9)' : 'rgba(34, 197, 94, 0.9)'}; color: white; padding: 2px 6px; border-radius: 4px; font-size: ${fontSize * 0.5625}px;">
+              ${isAdminMode ? '👑 Admin' : '📖 Độc giả'}
+            </span>
+          </p>
+        </div>
+        <button id="mobileLogoutBtn" class="mobile-logout-btn">
+          Đăng xuất
+        </button>
+      `;
+
+      const mobileLogoutBtn = mobileAuthInfo.querySelector('#mobileLogoutBtn');
+      if (mobileLogoutBtn) {
+        mobileLogoutBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          handleLogout();
+        });
+      }
+    }
+
+    function renderMobileMenu() {
+      const mobileMenuPanel = document.getElementById('mobileMenuPanel');
+      if (!mobileMenuPanel) return;
+
+      const config = getConfig();
+      const fontSize = config.font_size || defaultConfig.font_size;
+
+      if (!isLoggedIn) {
+        mobileMenuPanel.innerHTML = '';
+        return;
+      }
+
+      const currentSubject = allData.find(item => item.id === currentSubjectId);
+      const currentGrade = allData.find(item => item.id === currentGradeId);
+      const subjects = allData.filter(item => item.type === 'subject').sort((a, b) => a.order - b.order);
+      const grades = currentSubjectId ? allData.filter(item => item.type === 'grade' && item.subject_id === currentSubjectId).sort((a, b) => a.order - b.order) : [];
+      const chapters = currentGradeId ? allData.filter(item => item.type === 'chapter' && item.grade_id === currentGradeId).sort((a, b) => a.order - b.order) : [];
+
+      mobileMenuPanel.innerHTML = `
+        <div class="mobile-menu-close">
+          <h2 class="font-bold holographic-text" style="font-size: ${fontSize * 1.125}px;">📚 Điều hướng</h2>
+          <button id="closeMobileMenuBtn">✕</button>
+        </div>
+
+        <div class="sidebar-nav-item ${currentView === 'home' ? 'active' : ''}" data-nav-action="home" data-mobile="true" style="font-size: ${fontSize * 0.875}px;">
+          <span class="icon">🏠</span>
+          <span>Trang chủ</span>
+</div>
+
+        ${subjects.length > 0 ? `
+          <div class="sidebar-section-title" style="font-size: ${fontSize * 0.625}px;">MÔN HỌC</div>
+          ${subjects.map(subject => `
+            <div class="sidebar-nav-item ${currentSubjectId === subject.id ? 'active' : ''}" 
+                 data-nav-action="subject" 
+                 data-subject-id="${subject.id}"
+                 data-mobile="true"
+                 style="font-size: ${fontSize * 0.875}px;">
+              <span class="icon">${subject.icon || '📖'}</span>
+              <span>${subject.title}</span>
+            </div>
+          `).join('')}
+        ` : ''}
+
+        ${grades.length > 0 && currentSubject ? `
+          <div class="sidebar-section-title" style="font-size: ${fontSize * 0.625}px;">${currentSubject.title.toUpperCase()} - KHỐI</div>
+          ${grades.map(grade => `
+            <div class="sidebar-nav-item ${currentGradeId === grade.id ? 'active' : ''}" 
+                 data-nav-action="grade" 
+                 data-grade-id="${grade.id}"
+                 data-mobile="true"
+                 style="font-size: ${fontSize * 0.875}px;">
+              <span class="icon">🎓</span>
+              <span>${grade.title}</span>
+            </div>
+          `).join('')}
+        ` : ''}
+
+        ${chapters.length > 0 && currentGrade ? `
+          <div class="sidebar-section-title" style="font-size: ${fontSize * 0.625}px;">${currentGrade.title.toUpperCase()} - CHƯƠNG</div>
+          ${chapters.map((chapter, index) => `
+            <div class="sidebar-nav-item ${currentChapterId === chapter.id ? 'active' : ''}" 
+                 data-nav-action="chapter" 
+                 data-chapter-id="${chapter.id}"
+                 data-mobile="true"
+                 style="font-size: ${fontSize * 0.875}px;">
+              <span class="icon">📖</span>
+              <span>Chương ${index + 1}</span>
+            </div>
+          `).join('')}
+        ` : ''}
+
+        <div style="height: 80px;"></div>
+        <div class="px-4 pb-6 text-center">
+          ${renderCharacter(120)}
+        </div>
+      `;
+
+      attachSidebarListeners();
+    }
+
+    function openMobileMenu() {
+      const panel = document.getElementById('mobileMenuPanel');
+      const overlay = document.getElementById('mobileMenuOverlay');
+      if (panel && overlay) {
+        panel.classList.add('open');
+        overlay.style.display = 'block';
+        document.body.style.overflow = 'hidden';
+      }
+    }
+
+    function closeMobileMenu() {
+      const panel = document.getElementById('mobileMenuPanel');
+      const overlay = document.getElementById('mobileMenuOverlay');
+      if (panel && overlay) {
+        panel.classList.remove('open');
+        overlay.style.display = 'none';
+        document.body.style.overflow = '';
+      }
+    }
+
+    function renderSidebar() {
+      const sidebar = document.getElementById('sidebar');
+      
+      if (!sidebar) return;
+
+      const config = getConfig();
+const fontSize = config.font_size || defaultConfig.font_size;
+
+      if (!isLoggedIn) {
+        sidebar.innerHTML = '';
+        sidebar.style.display = 'none';
+        renderSidebarCharacter();
+        return;
+      }
+
+      sidebar.style.display = 'block';
+
+      const currentSubject = allData.find(item => item.id === currentSubjectId);
+      const currentGrade = allData.find(item => item.id === currentGradeId);
+      const subjects = allData.filter(item => item.type === 'subject').sort((a, b) => a.order - b.order);
+      const grades = currentSubjectId ? allData.filter(item => item.type === 'grade' && item.subject_id === currentSubjectId).sort((a, b) => a.order - b.order) : [];
+      const chapters = currentGradeId ? allData.filter(item => item.type === 'chapter' && item.grade_id === currentGradeId).sort((a, b) => a.order - b.order) : [];
+
+      sidebar.innerHTML = `
+        <div class="sidebar-brand">
+          <h2 class="font-bold holographic-text" style="font-size: ${fontSize * 1}px;">📚 EduScience</h2>
+          <p class="holographic-subtitle mt-1" style="font-size: ${fontSize * 0.625}px;">Điều hướng nhanh</p>
+        </div>
+
+        <div class="sidebar-nav-item ${currentView === 'home' ? 'active' : ''}" data-nav-action="home" style="font-size: ${fontSize * 0.75}px;">
+          <span class="icon">🏠</span>
+          <span>Trang chủ</span>
+        </div>
+
+        ${subjects.length > 0 ? `
+          <div class="sidebar-section-title" style="font-size: ${fontSize * 0.625}px;">MÔN H��C</div>
+          ${subjects.map(subject => `
+            <div class="sidebar-nav-item ${currentSubjectId === subject.id ? 'active' : ''}" 
+                 data-nav-action="subject" 
+                 data-subject-id="${subject.id}"
+                 style="font-size: ${fontSize * 0.75}px;">
+              <span class="icon">${subject.icon || '📖'}</span>
+              <span>${subject.title}</span>
+            </div>
+          `).join('')}
+        ` : ''}
+
+        ${grades.length > 0 && currentSubject ? `
+          <div class="sidebar-section-title" style="font-size: ${fontSize * 0.625}px;">${currentSubject.title.toUpperCase()} - KHỐI</div>
+          ${grades.map(grade => `
+            <div class="sidebar-nav-item ${currentGradeId === grade.id ? 'active' : ''}" 
+                 data-nav-action="grade" 
+                 data-grade-id="${grade.id}"
+                 style="font-size: ${fontSize * 0.75}px;">
+              <span class="icon">🎓</span>
+              <span>${grade.title}</span>
+            </div>
+          `).join('')}
+        ` : ''}
+
+        ${chapters.length > 0 && currentGrade ? `
+          <div class="sidebar-section-title" style="font-size: ${fontSize * 0.625}px;">${currentGrade.title.toUpperCase()} - CHƯƠNG</div>
+          ${chapters.map((chapter, index) => `
+            <div class="sidebar-nav-item ${currentChapterId === chapter.id ? 'active' : ''}" 
+                 data-nav-action="chapter"
+data-chapter-id="${chapter.id}"
+                 style="font-size: ${fontSize * 0.75}px;">
+              <span class="icon">📖</span>
+              <span>Chương ${index + 1}</span>
+            </div>
+          `).join('')}
+        ` : ''}
+
+        <div style="height: 200px;"></div>
+      `;
+
+      renderSidebarCharacter();
+      attachSidebarListeners();
+    }
+
+    function attachSidebarListeners() {
+      document.querySelectorAll('[data-nav-action]').forEach(item => {
+        item.addEventListener('click', () => {
+          const action = item.dataset.navAction;
+          const isMobile = item.dataset.mobile === 'true';
+          
+          if (action === 'home') {
+            currentView = 'home';
+            currentSubjectId = null;
+            currentGradeId = null;
+            currentChapterId = null;
+            currentLessonId = null;
+          } else if (action === 'subject') {
+            currentSubjectId = item.dataset.subjectId;
+            currentGradeId = null;
+            currentChapterId = null;
+            currentLessonId = null;
+            currentView = 'subject';
+          } else if (action === 'grade') {
+            currentGradeId = item.dataset.gradeId;
+            currentChapterId = null;
+            currentLessonId = null;
+            currentView = 'grade';
+          } else if (action === 'chapter') {
+            currentChapterId = item.dataset.chapterId;
+            currentLessonId = null;
+            currentView = 'chapter';
+          }
+
+          if (isMobile) {
+            closeMobileMenu();
+          }
+
+          renderSidebar();
+          renderMobileMenu();
+          renderBreadcrumb();
+          renderCurrentView();
+        });
+      });
+
+      const closeMobileMenuBtn = document.getElementById('closeMobileMenuBtn');
+      if (closeMobileMenuBtn) {
+        closeMobileMenuBtn.addEventListener('click', closeMobileMenu);
+      }
+    }
+
+    async function initApp() {
+      const initResult = await window.dataSdk.init(dataHandler);
+      if (!initResult.isOk) {
+        console.error("Failed to initialize data SDK");
+      }
+      
+      if (window.elementSdk) {
+        window.elementSdk.init({
+          defaultConfig,
+          onConfigChange: async (config) => {
+            updateStyles(config);
+            renderSidebar();
+            renderMobileMenu();
+            renderBreadcrumb();
+            renderCurrentView();
+          },
+          mapToCapabilities: (config) => ({
+            recolorables: [
+              {
+                get: () => config.background_color || defaultConfig.background_color,
+                set: (value) => {
+                  config.background_color = value;
+                  window.elementSdk.setConfig({ background_color: value });
+                }
+              },
+              {
+                get: () => config.surface_color || defaultConfig.surface_color,
+                set: (value) => {
+                  config.surface_color = value;
+window.elementSdk.setConfig({ surface_color: value });
+                }
+              },
+              {
+                get: () => config.text_color || defaultConfig.text_color,
+                set: (value) => {
+                  config.text_color = value;
+                  window.elementSdk.setConfig({ text_color: value });
+                }
+              },
+              {
+                get: () => config.primary_action_color || defaultConfig.primary_action_color,
+                set: (value) => {
+                  config.primary_action_color = value;
+                  window.elementSdk.setConfig({ primary_action_color: value });
+                }
+              },
+              {
+                get: () => config.secondary_action_color || defaultConfig.secondary_action_color,
+                set: (value) => {
+                  config.secondary_action_color = value;
+                  window.elementSdk.setConfig({ secondary_action_color: value });
+                }
+              }
+            ],
+            borderables: [],
+            fontEditable: {
+              get: () => config.font_family || defaultConfig.font_family,
+              set: (value) => {
+                config.font_family = value;
+                window.elementSdk.setConfig({ font_family: value });
+              }
+            },
+            fontSizeable: {
+              get: () => config.font_size || defaultConfig.font_size,
+              set: (value) => {
+                config.font_size = value;
+                window.elementSdk.setConfig({ font_size: value });
+              }
+            }
+          }),
+          mapToEditPanelValues: (config) => new Map([
+            ["site_title", config.site_title || defaultConfig.site_title],
+            ["site_tagline", config.site_tagline || defaultConfig.site_tagline],
+            ["welcome_title", config.welcome_title || defaultConfig.welcome_title],
+            ["welcome_description", config.welcome_description || defaultConfig.welcome_description],
+            ["add_subject_text", config.add_subject_text || defaultConfig.add_subject_text],
+            ["add_grade_text", config.add_grade_text || defaultConfig.add_grade_text],
+            ["add_chapter_text", config.add_chapter_text || defaultConfig.add_chapter_text],
+            ["add_lesson_text", config.add_lesson_text || defaultConfig.add_lesson_text],
+            ["add_resource_text", config.add_resource_text || defaultConfig.add_resource_text]
+          ])
+        });
+      }
+      
+      updateStyles(defaultConfig);
+      renderSidebar();
+      renderMobileNav();
+      renderMobileMenu();
+      renderBreadcrumb();
+      renderCurrentView();
+
+      const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+      if (mobileMenuBtn) {
+        mobileMenuBtn.addEventListener('click', openMobileMenu);
+      }
+
+      const mobileMenuOverlay = document.getElementById('mobileMenuOverlay');
+      if (mobileMenuOverlay) {
+mobileMenuOverlay.addEventListener('click', closeMobileMenu);
+      }
+    }
+
+    function updateStyles(config) {
+      const bgColor = config.background_color || defaultConfig.background_color;
+      const surfaceColor = config.surface_color || defaultConfig.surface_color;
+      const textColor = config.text_color || defaultConfig.text_color;
+      const primaryColor = config.primary_action_color || defaultConfig.primary_action_color;
+      const secondaryColor = config.secondary_action_color || defaultConfig.secondary_action_color;
+      const fontFamily = config.font_family || defaultConfig.font_family;
+      const fontSize = config.font_size || defaultConfig.font_size;
+
+      document.body.style.backgroundColor = bgColor;
+      document.body.style.color = textColor;
+      document.body.style.fontFamily = `${fontFamily}, 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif`;
+      document.body.style.fontSize = `${fontSize}px`;
+    }
+
+    function getConfig() {
+      if (window.elementSdk && window.elementSdk.config) {
+        return window.elementSdk.config;
+      }
+      return defaultConfig;
+    }
+
+    function showLoginModal() {
+      const config = getConfig();
+      const surfaceColor = config.surface_color || defaultConfig.surface_color;
+      const textColor = config.text_color || defaultConfig.text_color;
+      const primaryColor = config.primary_action_color || defaultConfig.primary_action_color;
+      const secondaryColor = config.secondary_action_color || defaultConfig.secondary_action_color;
+      const fontSize = config.font_size || defaultConfig.font_size;
+
+      const modal = document.createElement('div');
+      modal.id = 'loginModal';
+      modal.style.cssText = `position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 2000;`;
+      modal.innerHTML = `
+        <div class="rounded-2xl p-8 shadow-2xl max-w-md w-full mx-4" style="background-color: ${surfaceColor};">
+          <div class="text-center mb-8">
+            <div class="character-float inline-block mb-4">
+              ${renderCharacter(120)}
+            </div>
+            <h2 class="font-bold mb-2" style="font-size: ${fontSize * 2}px; color: ${textColor};">EduScience</h2>
+            <p class="mb-3" style="font-size: ${fontSize * 0.875}px; color: ${textColor}; opacity: 0.7;">Thư viện số Khoa học</p>
+            <p class="font-bold" style="font-size: ${fontSize * 1.25}px; color: ${textColor};">Đăng nhập để tiếp tục</p>
+          </div>
+
+          <form id="loginModalForm">
+            <div class="mb-4">
+              <label class="block mb-2 font-medium" style="color: ${textColor}; font-size: ${fontSize * 0.875}px;">Tên đăng nhập</label>
+              <input type="text" id="usernameModal" required
+                     class="w-full px-4 py-3 rounded-lg border-2"
+style="background-color: white; color: ${textColor}; border-color: ${secondaryColor}; font-size: ${fontSize}px;"
+                     placeholder="Nhập tên đăng nhập">
+            </div>
+
+            <div class="mb-6">
+              <label class="block mb-2 font-medium" style="color: ${textColor}; font-size: ${fontSize * 0.875}px;">Mật khẩu</label>
+              <input type="password" id="passwordModal" required
+                     class="w-full px-4 py-3 rounded-lg border-2"
+                     style="background-color: white; color: ${textColor}; border-color: ${secondaryColor}; font-size: ${fontSize}px;"
+                     placeholder="Nhập mật khẩu">
+            </div>
+
+            <div id="loginModalError" class="mb-4 hidden rounded-lg px-4 py-3" style="background-color: rgba(239, 68, 68, 0.1); color: #ef4444; font-size: ${fontSize * 0.875}px;">
+              Tên đăng nhập hoặc mật khẩu không đúng!
+            </div>
+
+            <div class="flex gap-3">
+              <button type="button" id="cancelLoginBtn" class="flex-1 btn-primary rounded-lg px-6 py-3 font-semibold"
+                      style="background-color: #6b7280; color: white; font-size: ${fontSize * 1.125}px;">
+                HỦY
+              </button>
+              <button type="submit" id="loginModalBtn" class="flex-1 btn-primary rounded-lg px-6 py-3 font-semibold"
+                      style="background-color: ${primaryColor}; color: white; font-size: ${fontSize * 1.125}px;">
+                ĐĂNG NHẬP
+              </button>
+            </div>
+          </form>
+
+          <div class="mt-6 text-center" style="color: ${secondaryColor}; font-size: ${fontSize * 0.75}px;">
+            <p>💡 <strong>Tài khoản mẫu:</strong></p>
+            <p class="mt-2"><strong>Độc giả:</strong> khoahocthuvi / 12345</p>
+          </div>
+        </div>
+      `;
+
+      document.body.appendChild(modal);
+
+      const cancelBtn = modal.querySelector('#cancelLoginBtn');
+      cancelBtn.addEventListener('click', () => {
+        document.body.removeChild(modal);
+      });
+
+      const loginForm = modal.querySelector('#loginModalForm');
+      loginForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const username = modal.querySelector('#usernameModal').value.trim();
+        const password = modal.querySelector('#passwordModal').value;
+        const loginError = modal.querySelector('#loginModalError');
+        const loginBtn = modal.querySelector('#loginModalBtn');
+        
+        if (loginBtn) {
+          loginBtn.disabled = true;
+          loginBtn.innerHTML = '<div class="loading-spinner mx-auto"></div>';
+        }
+        
+        await new Promise(resolve => setTimeout(resolve, 500));
+        
+        if (handleLogin(username, password)) {
+          document.body.removeChild(modal);
+          const mainContent = document.getElementById('app');
+          if (mainContent) {
+mainContent.classList.add('logged-in');
+            mainContent.classList.remove('full-width');
+          }
+          renderSidebar();
+          renderMobileNav();
+          renderMobileMenu();
+          renderBreadcrumb();
+          renderCurrentView();
+        } else {
+          loginError.classList.remove('hidden');
+          if (loginBtn) {
+            loginBtn.disabled = false;
+            loginBtn.textContent = 'ĐĂNG NHẬP';
+          }
+          setTimeout(() => {
+            loginError.classList.add('hidden');
+          }, 3000);
+        }
+      });
+    }
+
+    function renderCurrentView() {
+      if (!isLoggedIn) {
+        renderHomePage();
+      } else if (currentView === 'home') {
+        renderHomePage();
+      } else if (currentView === 'subject') {
+        renderSubjectPage();
+      } else if (currentView === 'grade') {
+        renderGradePage();
+      } else if (currentView === 'chapter') {
+        renderChapterPage();
+      } else if (currentView === 'lesson') {
+        renderLessonPage();
+      }
+    }
+
+    function renderHomePage() {
+      const app = document.getElementById('app');
+      const config = getConfig();
+      const bgColor = config.background_color || defaultConfig.background_color;
+      const surfaceColor = config.surface_color || defaultConfig.surface_color;
+      const textColor = config.text_color || defaultConfig.text_color;
+      const primaryColor = config.primary_action_color || defaultConfig.primary_action_color;
+      const fontSize = config.font_size || defaultConfig.font_size;
+      const siteTitle = config.site_title || defaultConfig.site_title;
+      const siteTagline = config.site_tagline || defaultConfig.site_tagline;
+      const welcomeTitle = config.welcome_title || defaultConfig.welcome_title;
+      const welcomeDescription = config.welcome_description || defaultConfig.welcome_description;
+      const addSubjectText = config.add_subject_text || defaultConfig.add_subject_text;
+
+      if (!isLoggedIn) {
+        app.classList.add('full-width');
+        app.classList.remove('logged-in');
+        app.innerHTML = `
+          <div class="min-h-full flex items-center justify-center p-6">
+            <div class="holographic-card rounded-3xl p-12 max-w-2xl w-full text-center card-hover">
+              <div class="card-content">
+                <div class="character-float mb-8 inline-block">
+                  ${renderCharacter(160)}
+                </div>
+                <h1 class="font-bold mb-4 holographic-text" style="font-size: ${fontSize * 3}px;">${siteTitle}</h1>
+                <p class="mb-8 holographic-subtitle" style="font-size: ${fontSize * 1.125}px;">${siteTagline}</p>
+                <button id="loginBtn" class="btn-primary rounded-full px-8 py-4 font-bold shadow-xl"
+                        style="background-color: ${primaryColor}; color: white; font-size: ${fontSize * 1.25}px;">
+                  🚀 Đăng nhập để khám phá
+                </button>
+</div>
+            </div>
+          </div>
+        `;
+
+        const loginBtn = document.getElementById('loginBtn');
+        if (loginBtn) {
+          loginBtn.addEventListener('click', showLoginModal);
+        }
+        return;
+      }
+
+      app.classList.remove('full-width');
+      app.classList.add('logged-in');
+
+      const subjects = allData.filter(item => item.type === 'subject').sort((a, b) => a.order - b.order);
+
+      app.innerHTML = `
+        <div class="p-8">
+          <div class="holographic-header rounded-3xl p-12 mb-8 text-center">
+            <div class="header-content">
+              <h1 class="font-bold mb-4 holographic-text" style="font-size: ${fontSize * 2.5}px;">${welcomeTitle}</h1>
+              <p class="holographic-subtitle" style="font-size: ${fontSize * 1.125}px;">${welcomeDescription}</p>
+            </div>
+          </div>
+
+          ${isAdminMode ? `
+            <div class="mb-8 flex justify-center">
+              <button id="addSubjectBtn" class="btn-primary rounded-full px-8 py-4 font-bold shadow-xl"
+                      style="background-color: ${primaryColor}; color: white; font-size: ${fontSize * 1.25}px;">
+                ${addSubjectText}
+              </button>
+            </div>
+          ` : ''}
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            ${subjects.map(subject => `
+              <div class="holographic-subject-card rounded-2xl p-8 cursor-pointer card-hover" 
+                   data-subject-id="${subject.id}">
+                <div class="card-content text-center">
+                  <div style="font-size: ${fontSize * 4}px; margin-bottom: 16px;">${subject.icon || '📖'}</div>
+                  <h3 class="font-bold mb-3" style="font-size: ${fontSize * 1.5}px; color: white;">${subject.title}</h3>
+                  ${subject.description ? `<p style="font-size: ${fontSize * 0.875}px; color: rgba(255,255,255,0.9);">${subject.description}</p>` : ''}
+                  ${isAdminMode ? `
+                    <div class="mt-6 flex gap-3 justify-center" onclick="event.stopPropagation();">
+                      <button class="glass-btn px-4 py-2 rounded-lg font-semibold text-white edit-subject-btn"
+                              data-subject-id="${subject.id}"
+                              style="font-size: ${fontSize * 0.875}px;">
+                        ✏️ Sửa
+                      </button>
+                      <button class="glass-btn px-4 py-2 rounded-lg font-semibold text-white delete-subject-btn"
+                              data-subject-id="${subject.id}"
+                              style="font-size: ${fontSize * 0.875}px;">
+                        🗑️ Xóa
+                      </button>
+                    </div>
+                  ` : ''}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          ${subjects.length === 0 ? `
+            <div class="empty-state">
+<div style="font-size: ${fontSize * 4}px; margin-bottom: 16px;">📚</div>
+              <h3 class="font-bold mb-3" style="font-size: ${fontSize * 1.5}px; color: ${textColor};">Chưa có môn học nào</h3>
+              <p style="font-size: ${fontSize}px; color: ${textColor}; opacity: 0.7;">
+                ${isAdminMode ? 'Hãy thêm môn học đầu tiên của bạn!' : 'Chưa có nội dung để hiển thị.'}
+              </p>
+            </div>
+          ` : ''}
+        </div>
+      `;
+
+      if (isAdminMode) {
+        const addSubjectBtn = document.getElementById('addSubjectBtn');
+        if (addSubjectBtn) {
+          addSubjectBtn.addEventListener('click', () => showSubjectModal());
+        }
+
+        document.querySelectorAll('.edit-subject-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const subjectId = btn.dataset.subjectId;
+            const subject = allData.find(item => item.id === subjectId);
+            if (subject) showSubjectModal(subject);
+          });
+        });
+
+        document.querySelectorAll('.delete-subject-btn').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const subjectId = btn.dataset.subjectId;
+            await deleteItem(subjectId, 'môn học');
+          });
+        });
+      }
+
+      document.querySelectorAll('[data-subject-id]').forEach(card => {
+        if (!card.classList.contains('edit-subject-btn') && !card.classList.contains('delete-subject-btn')) {
+          card.addEventListener('click', () => {
+            currentSubjectId = card.dataset.subjectId;
+            currentGradeId = null;
+            currentChapterId = null;
+            currentLessonId = null;
+            currentView = 'subject';
+            renderSidebar();
+            renderMobileMenu();
+            renderBreadcrumb();
+            renderSubjectPage();
+          });
+        }
+      });
+    }
+
+    function renderSubjectPage() {
+      const app = document.getElementById('app');
+      const config = getConfig();
+      const textColor = config.text_color || defaultConfig.text_color;
+      const primaryColor = config.primary_action_color || defaultConfig.primary_action_color;
+      const fontSize = config.font_size || defaultConfig.font_size;
+      const addGradeText = config.add_grade_text || defaultConfig.add_grade_text;
+
+      const subject = allData.find(item => item.id === currentSubjectId);
+      if (!subject) {
+        app.innerHTML = `<div class="p-8 text-center" style="color: ${textColor}; font-size: ${fontSize * 1.25}px;">Không tìm thấy môn học</div>`;
+        return;
+      }
+
+      const grades = allData.filter(item => item.type === 'grade' && item.subject_id === currentSubjectId).sort((a, b) => a.order - b.order);
+
+      app.innerHTML = `
+        <div class="p-8">
+          <div class="holographic-header rounded-3xl p-12 mb-8 text-center">
+            <div class="header-content">
+<div style="font-size: ${fontSize * 5}px; margin-bottom: 16px;">${subject.icon || '📖'}</div>
+              <h1 class="font-bold mb-4 holographic-text" style="font-size: ${fontSize * 2.5}px;">${subject.title}</h1>
+              ${subject.description ? `<p class="holographic-subtitle" style="font-size: ${fontSize * 1.125}px;">${subject.description}</p>` : ''}
+            </div>
+          </div>
+
+          ${isAdminMode ? `
+            <div class="mb-8 flex justify-center">
+              <button id="addGradeBtn" class="btn-primary rounded-full px-8 py-4 font-bold shadow-xl"
+                      style="background-color: ${primaryColor}; color: white; font-size: ${fontSize * 1.25}px;">
+                ${addGradeText}
+              </button>
+            </div>
+          ` : ''}
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            ${grades.map(grade => `
+              <div class="rounded-2xl p-8 cursor-pointer card-hover"
+                   data-grade-id="${grade.id}"
+                   style="background: linear-gradient(135deg, ${primaryColor}dd 0%, ${primaryColor}bb 100%); color: white;">
+                <div class="text-center">
+                  <div style="font-size: ${fontSize * 4}px; margin-bottom: 16px;">🎓</div>
+                  <h3 class="font-bold mb-3" style="font-size: ${fontSize * 1.5}px;">${grade.title}</h3>
+                  ${grade.description ? `<p style="font-size: ${fontSize * 0.875}px; opacity: 0.95;">${grade.description}</p>` : ''}
+                  ${isAdminMode ? `
+                    <div class="mt-6 flex gap-3 justify-center" onclick="event.stopPropagation();">
+                      <button class="glass-btn px-4 py-2 rounded-lg font-semibold text-white edit-grade-btn"
+                              data-grade-id="${grade.id}"
+                              style="font-size: ${fontSize * 0.875}px;">
+                        ✏️ Sửa
+                      </button>
+                      <button class="glass-btn px-4 py-2 rounded-lg font-semibold text-white delete-grade-btn"
+                              data-grade-id="${grade.id}"
+                              style="font-size: ${fontSize * 0.875}px;">
+                        🗑️ Xóa
+                      </button>
+                    </div>
+                  ` : ''}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          ${grades.length === 0 ? `
+            <div class="empty-state">
+              <div style="font-size: ${fontSize * 4}px; margin-bottom: 16px;">🎓</div>
+              <h3 class="font-bold mb-3" style="font-size: ${fontSize * 1.5}px; color: ${textColor};">Chưa có khối học nào</h3>
+              <p style="font-size: ${fontSize}px; color: ${textColor}; opacity: 0.7;">
+                ${isAdminMode ? 'Hãy thêm khối học đầu tiên!' : 'Chưa có nội dung để hiển thị.'}
+              </p>
+            </div>
+          ` : ''}
+        </div>
+      `;
+if (isAdminMode) {
+        const addGradeBtn = document.getElementById('addGradeBtn');
+        if (addGradeBtn) {
+          addGradeBtn.addEventListener('click', () => showGradeModal());
+        }
+
+        document.querySelectorAll('.edit-grade-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const gradeId = btn.dataset.gradeId;
+            const grade = allData.find(item => item.id === gradeId);
+            if (grade) showGradeModal(grade);
+          });
+        });
+
+        document.querySelectorAll('.delete-grade-btn').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const gradeId = btn.dataset.gradeId;
+            await deleteItem(gradeId, 'khối học');
+          });
+        });
+      }
+
+      document.querySelectorAll('[data-grade-id]').forEach(card => {
+        if (!card.classList.contains('edit-grade-btn') && !card.classList.contains('delete-grade-btn')) {
+          card.addEventListener('click', () => {
+            currentGradeId = card.dataset.gradeId;
+            currentChapterId = null;
+            currentLessonId = null;
+            currentView = 'grade';
+            renderSidebar();
+            renderMobileMenu();
+            renderBreadcrumb();
+            renderGradePage();
+          });
+        }
+      });
+    }
+
+    function renderGradePage() {
+      const app = document.getElementById('app');
+      const config = getConfig();
+      const textColor = config.text_color || defaultConfig.text_color;
+      const primaryColor = config.primary_action_color || defaultConfig.primary_action_color;
+      const fontSize = config.font_size || defaultConfig.font_size;
+      const addChapterText = config.add_chapter_text || defaultConfig.add_chapter_text;
+
+      const grade = allData.find(item => item.id === currentGradeId);
+      const subject = allData.find(item => item.id === currentSubjectId);
+      
+      if (!grade) {
+        app.innerHTML = `<div class="p-8 text-center" style="color: ${textColor}; font-size: ${fontSize * 1.25}px;">Không tìm thấy khối học</div>`;
+        return;
+      }
+
+      const chapters = allData.filter(item => item.type === 'chapter' && item.grade_id === currentGradeId).sort((a, b) => a.order - b.order);
+
+      app.innerHTML = `
+        <div class="p-8">
+          <div class="holographic-header rounded-3xl p-12 mb-8 text-center">
+            <div class="header-content">
+              <div style="font-size: ${fontSize * 5}px; margin-bottom: 16px;">🎓</div>
+              <h1 class="font-bold mb-4 holographic-text" style="font-size: ${fontSize * 2.5}px;">${grade.title}</h1>
+              ${grade.description ? `<p class="holographic-subtitle mb-3" style="font-size: ${fontSize * 1.125}px;">${grade.description}</p>` : ''}
+              ${subject ? `<p class="holographic-subtitle" style="font-size: ${fontSize}px;">Môn học: ${subject.icon || '📖'} ${subject.title}</p>` : ''}
+            </div>
+          </div>
+${isAdminMode ? `
+            <div class="mb-8 flex justify-center">
+              <button id="addChapterBtn" class="btn-primary rounded-full px-8 py-4 font-bold shadow-xl"
+                      style="background-color: ${primaryColor}; color: white; font-size: ${fontSize * 1.25}px;">
+                ${addChapterText}
+              </button>
+            </div>
+          ` : ''}
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            ${chapters.map((chapter, index) => `
+              <div class="rounded-2xl p-8 cursor-pointer card-hover"
+                   data-chapter-id="${chapter.id}"
+                   style="background: linear-gradient(135deg, ${primaryColor}dd 0%, ${primaryColor}bb 100%); color: white;">
+                <div class="text-center">
+                  <div style="font-size: ${fontSize * 4}px; margin-bottom: 16px;">📖</div>
+                  <div class="font-bold mb-2" style="font-size: ${fontSize * 0.875}px; opacity: 0.9;">Chương ${index + 1}</div>
+                  <h3 class="font-bold mb-3" style="font-size: ${fontSize * 1.5}px;">${chapter.title}</h3>
+                  ${chapter.description ? `<p style="font-size: ${fontSize * 0.875}px; opacity: 0.95;">${chapter.description}</p>` : ''}
+                  ${isAdminMode ? `
+                    <div class="mt-6 flex gap-3 justify-center" onclick="event.stopPropagation();">
+                      <button class="glass-btn px-4 py-2 rounded-lg font-semibold text-white edit-chapter-btn"
+                              data-chapter-id="${chapter.id}"
+                              style="font-size: ${fontSize * 0.875}px;">
+                        ✏️ Sửa
+                      </button>
+                      <button class="glass-btn px-4 py-2 rounded-lg font-semibold text-white delete-chapter-btn"
+                              data-chapter-id="${chapter.id}"
+                              style="font-size: ${fontSize * 0.875}px;">
+                        🗑️ Xóa
+                      </button>
+                    </div>
+                  ` : ''}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          ${chapters.length === 0 ? `
+            <div class="empty-state">
+              <div style="font-size: ${fontSize * 4}px; margin-bottom: 16px;">📖</div>
+              <h3 class="font-bold mb-3" style="font-size: ${fontSize * 1.5}px; color: ${textColor};">Chưa có chương học nào</h3>
+              <p style="font-size: ${fontSize}px; color: ${textColor}; opacity: 0.7;">
+                ${isAdminMode ? 'Hãy thêm chương học đầu tiên!' : 'Chưa có nội dung để hiển thị.'}
+              </p>
+            </div>
+          ` : ''}
+        </div>
+      `;
+
+      if (isAdminMode) {
+        const addChapterBtn = document.getElementById('addChapterBtn');
+        if (addChapterBtn) {
+          addChapterBtn.addEventListener('click', () => showChapterModal());
+        }
+document.querySelectorAll('.edit-chapter-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const chapterId = btn.dataset.chapterId;
+            const chapter = allData.find(item => item.id === chapterId);
+            if (chapter) showChapterModal(chapter);
+          });
+        });
+
+        document.querySelectorAll('.delete-chapter-btn').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const chapterId = btn.dataset.chapterId;
+            await deleteItem(chapterId, 'chương học');
+          });
+        });
+      }
+
+      document.querySelectorAll('[data-chapter-id]').forEach(card => {
+        if (!card.classList.contains('edit-chapter-btn') && !card.classList.contains('delete-chapter-btn')) {
+          card.addEventListener('click', () => {
+            currentChapterId = card.dataset.chapterId;
+            currentLessonId = null;
+            currentView = 'chapter';
+            renderSidebar();
+            renderMobileMenu();
+            renderBreadcrumb();
+            renderChapterPage();
+          });
+        }
+      });
+    }
+
+    function renderChapterPage() {
+      const app = document.getElementById('app');
+      const config = getConfig();
+      const textColor = config.text_color || defaultConfig.text_color;
+      const primaryColor = config.primary_action_color || defaultConfig.primary_action_color;
+      const fontSize = config.font_size || defaultConfig.font_size;
+      const addLessonText = config.add_lesson_text || defaultConfig.add_lesson_text;
+      const addResourceText = config.add_resource_text || defaultConfig.add_resource_text;
+
+      const chapter = allData.find(item => item.id === currentChapterId);
+      const grade = allData.find(item => item.id === currentGradeId);
+      const subject = allData.find(item => item.id === currentSubjectId);
+      
+      if (!chapter) {
+        app.innerHTML = `<div class="p-8 text-center" style="color: ${textColor}; font-size: ${fontSize * 1.25}px;">Không tìm thấy chương học</div>`;
+        return;
+      }
+
+      const chapterIndex = allData.filter(item => item.type === 'chapter' && item.grade_id === currentGradeId).sort((a, b) => a.order - b.order).findIndex(c => c.id === currentChapterId);
+      const lessons = allData.filter(item => item.type === 'lesson' && item.chapter_id === currentChapterId).sort((a, b) => a.order - b.order);
+      const chapterResources = allData.filter(item => item.type === 'resource' && item.chapter_id === currentChapterId).sort((a, b) => a.order - b.order);
+
+      app.innerHTML = `
+        <div class="p-8">
+          <div class="holographic-header rounded-3xl p-12 mb-8 text-center">
+            <div class="header-content">
+              <div style="font-size: ${fontSize * 5}px; margin-bottom: 16px;">📖</div>
+              <div class="font-bold mb-3 holographic-text" style="font-size: ${fontSize * 1.25}px;">Chương ${chapterIndex + 1}</div>
+<h1 class="font-bold mb-4 holographic-text" style="font-size: ${fontSize * 2.5}px;">${chapter.title}</h1>
+              ${chapter.description ? `<p class="holographic-subtitle mb-3" style="font-size: ${fontSize * 1.125}px;">${chapter.description}</p>` : ''}
+              ${grade ? `<p class="holographic-subtitle" style="font-size: ${fontSize}px;">🎓 ${grade.title}</p>` : ''}
+              ${subject ? `<p class="holographic-subtitle" style="font-size: ${fontSize}px;">${subject.icon || '����'} ${subject.title}</p>` : ''}
+            </div>
+          </div>
+
+          <div class="chapter-resources-section">
+            <div class="flex items-center justify-between mb-6">
+              <div class="section-title-badge">
+                <span style="font-size: ${fontSize * 2}px;">⚡</span>
+                <span class="font-bold" style="font-size: ${fontSize * 1.5}px; color: ${textColor};">Học liệu của chương</span>
+              </div>
+              ${isAdminMode ? `
+                <button id="addChapterResourceBtn" class="add-resource-btn-emerald rounded-full px-6 py-3 font-bold"
+                        style="font-size: ${fontSize}px;">
+                  ${addResourceText}
+                </button>
+              ` : ''}
+            </div>
+
+            ${chapterResources.length > 0 ? `
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                ${chapterResources.map(resource => {
+                  const colorData = RESOURCE_COLORS.find(c => c.value === resource.color) || RESOURCE_COLORS[0];
+                  return `
+                    <div class="holographic-resource-card rounded-2xl p-6 card-hover resource-link"
+                         data-resource-url="${resource.url || ''}"
+                         style="background: ${colorData.gradient};">
+                      <div class="card-content">
+                        <div class="flex items-start gap-4">
+                          <div class="glass-icon-container flex-shrink-0">
+                            <span style="font-size: ${fontSize * 2}px;">${resource.icon || '📚'}</span>
+                          </div>
+                          <div class="flex-1 text-white">
+                            <h4 class="font-bold mb-2" style="font-size: ${fontSize * 1.125}px;">${resource.title}</h4>
+                            ${resource.description ? `<p style="font-size: ${fontSize * 0.875}px; opacity: 0.95;">${resource.description}</p>` : ''}
+                          </div>
+                        </div>
+                        ${isAdminMode ? `
+                          <div class="mt-4 flex gap-2" onclick="event.stopPropagation();">
+                            <button class="glass-btn px-4 py-2 rounded-lg font-semibold text-white edit-resource-btn"
+                                    data-resource-id="${resource.id}"
+                                    style="font-size: ${fontSize * 0.75}px;">
+                              ✏️ Sửa
+</button>
+                            <button class="glass-btn px-4 py-2 rounded-lg font-semibold text-white delete-resource-btn"
+                                    data-resource-id="${resource.id}"
+                                    style="font-size: ${fontSize * 0.75}px;">
+                              🗑️ Xóa
+                            </button>
+                          </div>
+                        ` : ''}
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            ` : `
+              <div class="empty-state">
+                <div style="font-size: ${fontSize * 3}px; margin-bottom: 12px;">📚</div>
+                <p style="font-size: ${fontSize}px; color: ${textColor}; opacity: 0.8;">
+                  ${isAdminMode ? 'Chưa có học liệu nào. Thêm tài liệu hỗ trợ cho chương này!' : 'Chưa có học liệu nào'}
+                </p>
+              </div>
+            `}
+          </div>
+
+          <div class="lessons-section">
+            <div class="flex items-center justify-between mb-6">
+              <div class="section-title-badge">
+                <span style="font-size: ${fontSize * 2}px;">���</span>
+                <span class="font-bold" style="font-size: ${fontSize * 1.5}px; color: ${textColor};">Các bài học</span>
+              </div>
+              ${isAdminMode ? `
+                <button id="addLessonBtn" class="add-lesson-btn-blue rounded-full px-6 py-3 font-bold"
+                        style="font-size: ${fontSize}px;">
+                  ${addLessonText}
+                </button>
+              ` : ''}
+            </div>
+
+            ${lessons.length > 0 ? `
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                ${lessons.map((lesson, index) => `
+                  <div class="rounded-2xl p-6 cursor-pointer card-hover"
+                       data-lesson-id="${lesson.id}"
+                       style="background: linear-gradient(135deg, ${primaryColor}dd 0%, ${primaryColor}bb 100%); color: white;">
+                    <div class="text-center">
+                      <div style="font-size: ${fontSize * 3.5}px; margin-bottom: 12px;">📝</div>
+                      <div class="font-bold mb-2" style="font-size: ${fontSize * 0.875}px; opacity: 0.9;">Bài ${index + 1}</div>
+                      <h3 class="font-bold mb-2" style="font-size: ${fontSize * 1.25}px;">${lesson.title}</h3>
+                      ${lesson.description ? `<p style="font-size: ${fontSize * 0.875}px; opacity: 0.95;">${lesson.description}</p>` : ''}
+                      ${isAdminMode ? `
+                        <div class="mt-4 flex gap-2 justify-center" onclick="event.stopPropagation();">
+                          <button class="glass-btn px-4 py-2 rounded-lg font-semibold text-white edit-lesson-btn"
+                                  data-lesson-id="${lesson.id}"
+style="font-size: ${fontSize * 0.75}px;">
+                            ✏️ Sửa
+                          </button>
+                          <button class="glass-btn px-4 py-2 rounded-lg font-semibold text-white delete-lesson-btn"
+                                  data-lesson-id="${lesson.id}"
+                                  style="font-size: ${fontSize * 0.75}px;">
+                            🗑️ Xóa
+                          </button>
+                        </div>
+                      ` : ''}
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            ` : `
+              <div class="empty-state">
+                <div style="font-size: ${fontSize * 3}px; margin-bottom: 12px;">📝</div>
+                <p style="font-size: ${fontSize}px; color: ${textColor}; opacity: 0.8;">
+                  ${isAdminMode ? 'Chưa có bài học nào. Hãy thêm bài học đầu tiên!' : 'Chưa có bài học nào'}
+                </p>
+              </div>
+            `}
+          </div>
+
+          <div class="study-guide">
+            <div class="text-center mb-8">
+              <div class="section-title-badge inline-block">
+                <span style="font-size: ${fontSize * 2}px;">💡</span>
+                <span class="font-bold" style="font-size: ${fontSize * 1.5}px; color: ${textColor};">Gợi ý cách học hiệu quả</span>
+              </div>
+            </div>
+
+            <div class="study-step step-1">
+              <div class="flex items-start">
+                <span class="step-number">1</span>
+                <div class="flex-1">
+                  <h4 class="font-bold mb-2" style="font-size: ${fontSize * 1.125}px; color: ${textColor};">Tiếp cận kiến thức</h4>
+                  <p style="font-size: ${fontSize * 0.875}px; color: ${textColor}; opacity: 0.8;">
+                    Đọc sách điện tử theo từng chương và thực hiện đầy đủ các bài tập tương tác được tích hợp trong sách.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="study-step step-2">
+              <div class="flex items-start">
+                <span class="step-number">2</span>
+                <div class="flex-1">
+                  <h4 class="font-bold mb-2" style="font-size: ${fontSize * 1.125}px; color: ${textColor};">Hệ thống hoá kiến thức</h4>
+                  <p style="font-size: ${fontSize * 0.875}px; color: ${textColor}; opacity: 0.8;">
+                    Ghi chép lại những nội dung chính của bài học bằng sơ đồ, bảng tóm tắt hoặc vở ghi cá nhân.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="study-step step-3">
+              <div class="flex items-start">
+                <span class="step-number">3</span>
+                <div class="flex-1">
+                  <h4 class="font-bold mb-2" style="font-size: ${fontSize * 1.125}px; color: ${textColor};">Củng cố và mở rộng</h4>
+<p style="font-size: ${fontSize * 0.875}px; color: ${textColor}; opacity: 0.8;">
+                    Sử dụng trợ lí AI để giải đáp thắc mắc, l��m rõ những điểm chưa hiểu và củng cố kiến thức đã học.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.querySelectorAll('.resource-link').forEach(link => {
+        link.addEventListener('click', function() {
+          const url = this.dataset.resourceUrl;
+          if (url) openURL(url);
+        });
+      });
+
+      if (isAdminMode) {
+        const addLessonBtn = document.getElementById('addLessonBtn');
+        if (addLessonBtn) {
+          addLessonBtn.addEventListener('click', () => showLessonModal());
+        }
+
+        const addChapterResourceBtn = document.getElementById('addChapterResourceBtn');
+        if (addChapterResourceBtn) {
+          addChapterResourceBtn.addEventListener('click', () => showResourceModal('chapter'));
+        }
+
+        document.querySelectorAll('.edit-lesson-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const lessonId = btn.dataset.lessonId;
+            const lesson = allData.find(item => item.id === lessonId);
+            if (lesson) showLessonModal(lesson);
+          });
+        });
+
+        document.querySelectorAll('.delete-lesson-btn').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const lessonId = btn.dataset.lessonId;
+            await deleteItem(lessonId, 'bài học');
+          });
+        });
+
+        document.querySelectorAll('.edit-resource-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const resourceId = btn.dataset.resourceId;
+            const resource = allData.find(item => item.id === resourceId);
+            if (resource) showResourceModal('chapter', resource);
+          });
+        });
+
+        document.querySelectorAll('.delete-resource-btn').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const resourceId = btn.dataset.resourceId;
+            await deleteItem(resourceId, 'học liệu');
+          });
+        });
+      }
+
+      document.querySelectorAll('[data-lesson-id]').forEach(card => {
+        if (!card.classList.contains('edit-lesson-btn') && !card.classList.contains('delete-lesson-btn')) {
+          card.addEventListener('click', () => {
+            currentLessonId = card.dataset.lessonId;
+            currentView = 'lesson';
+            renderBreadcrumb();
+            renderLessonPage();
+          });
+        }
+      });
+    }
+
+    function renderLessonPage() {
+      const app = document.getElementById('app');
+      const config = getConfig();
+      const textColor = config.text_color || defaultConfig.text_color;
+      const fontSize = config.font_size || defaultConfig.font_size;
+      const addResourceText = config.add_resource_text || defaultConfig.add_resource_text;
+const lesson = allData.find(item => item.id === currentLessonId);
+      const chapter = allData.find(item => item.id === currentChapterId);
+      const grade = allData.find(item => item.id === currentGradeId);
+      const subject = allData.find(item => item.id === currentSubjectId);
+      
+      if (!lesson) {
+        app.innerHTML = `<div class="p-8 text-center" style="color: ${textColor}; font-size: ${fontSize * 1.25}px;">Không tìm thấy bài học</div>`;
+        return;
+      }
+
+      const lessonIndex = allData.filter(item => item.type === 'lesson' && item.chapter_id === currentChapterId).sort((a, b) => a.order - b.order).findIndex(l => l.id === currentLessonId);
+      const lessonResources = allData.filter(item => item.type === 'resource' && item.lesson_id === currentLessonId).sort((a, b) => a.order - b.order);
+
+      app.innerHTML = `
+        <div class="p-8">
+          <div class="holographic-header rounded-3xl p-12 mb-8 text-center">
+            <div class="header-content">
+              <div style="font-size: ${fontSize * 5}px; margin-bottom: 16px;">📝</div>
+              <div class="font-bold mb-3 holographic-text" style="font-size: ${fontSize * 1.25}px;">Bài ${lessonIndex + 1}</div>
+              <h1 class="font-bold mb-4 holographic-text" style="font-size: ${fontSize * 2.5}px;">${lesson.title}</h1>
+              ${lesson.description ? `<p class="holographic-subtitle mb-3" style="font-size: ${fontSize * 1.125}px;">${lesson.description}</p>` : ''}
+              ${chapter ? `<p class="holographic-subtitle" style="font-size: ${fontSize}px;">📖 ${chapter.title}</p>` : ''}
+              ${grade ? `<p class="holographic-subtitle" style="font-size: ${fontSize}px;">🎓 ${grade.title}</p>` : ''}
+              ${subject ? `<p class="holographic-subtitle" style="font-size: ${fontSize}px;">${subject.icon || '📖'} ${subject.title}</p>` : ''}
+            </div>
+          </div>
+
+          <div class="chapter-resources-section">
+            <div class="flex items-center justify-between mb-6">
+              <div class="section-title-badge">
+                <span style="font-size: ${fontSize * 2}px;">📚</span>
+                <span class="font-bold" style="font-size: ${fontSize * 1.5}px; color: ${textColor};">Tài liệu bài học</span>
+              </div>
+              ${isAdminMode ? `
+                <button id="addLessonResourceBtn" class="add-resource-btn-emerald rounded-full px-6 py-3 font-bold"
+                        style="font-size: ${fontSize}px;">
+                  ${addResourceText}
+                </button>
+              ` : ''}
+            </div>
+
+            ${lessonResources.length > 0 ? `
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                ${lessonResources.map(resource => {
+                  const colorData = RESOURCE_COLORS.find(c => c.value === resource.color) || RESOURCE_COLORS[0];
+                  return `
+<div class="lesson-resource-card rounded-2xl p-6 card-hover resource-link"
+                         data-resource-url="${resource.url || ''}"
+                         style="background: ${colorData.gradient};">
+                      <div class="card-content">
+                        <div class="flex items-start gap-4">
+                          <div class="glass-icon-container flex-shrink-0">
+                            <span style="font-size: ${fontSize * 2}px;">${resource.icon || '📚'}</span>
+                          </div>
+                          <div class="flex-1 text-white">
+                            <h4 class="font-bold mb-2" style="font-size: ${fontSize * 1.25}px;">${resource.title}</h4>
+                            ${resource.description ? `<p style="font-size: ${fontSize}px; opacity: 0.95; margin-bottom: 8px;">${resource.description}</p>` : ''}
+                            ${resource.url ? `<p style="font-size: ${fontSize * 0.75}px; opacity: 0.85; word-break: break-all;">🔗 ${resource.url}</p>` : ''}
+                          </div>
+                        </div>
+                        ${isAdminMode ? `
+                          <div class="mt-4 flex gap-2" onclick="event.stopPropagation();">
+                            <button class="glass-btn px-4 py-2 rounded-lg font-semibold text-white edit-lesson-resource-btn"
+                                    data-resource-id="${resource.id}"
+                                    style="font-size: ${fontSize * 0.875}px;">
+                              ✏️ Sửa
+                            </button>
+                            <button class="glass-btn px-4 py-2 rounded-lg font-semibold text-white delete-lesson-resource-btn"
+                                    data-resource-id="${resource.id}"
+                                    style="font-size: ${fontSize * 0.875}px;">
+                              🗑️ Xóa
+                            </button>
+                          </div>
+                        ` : ''}
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            ` : `
+              <div class="empty-state">
+                <div style="font-size: ${fontSize * 3}px; margin-bottom: 12px;">📚</div>
+                <p style="font-size: ${fontSize}px; color: ${textColor}; opacity: 0.8;">
+                  ${isAdminMode ? 'Chưa có tài liệu nào. Thêm tài liệu hỗ trợ cho bài học này!' : 'Chưa có tài liệu nào'}
+                </p>
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+
+      document.querySelectorAll('.resource-link').forEach(link => {
+        link.addEventListener('click', function() {
+          const url = this.dataset.resourceUrl;
+          if (url) openURL(url);
+        });
+      });
+
+      if (isAdminMode) {
+        const addLessonResourceBtn = document.getElementById('addLessonResourceBtn');
+        if (addLessonResourceBtn) {
+addLessonResourceBtn.addEventListener('click', () => showResourceModal('lesson'));
+        }
+
+        document.querySelectorAll('.edit-lesson-resource-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const resourceId = btn.dataset.resourceId;
+            const resource = allData.find(item => item.id === resourceId);
+            if (resource) showResourceModal('lesson', resource);
+          });
+        });
+
+        document.querySelectorAll('.delete-lesson-resource-btn').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const resourceId = btn.dataset.resourceId;
+            await deleteItem(resourceId, 'tài liệu');
+          });
+        });
+      }
+    }
+
+    function showSubjectModal(editSubject = null) {
+      const config = getConfig();
+      const surfaceColor = config.surface_color || defaultConfig.surface_color;
+      const textColor = config.text_color || defaultConfig.text_color;
+      const primaryColor = config.primary_action_color || defaultConfig.primary_action_color;
+      const fontSize = config.font_size || defaultConfig.font_size;
+
+      const isEdit = !!editSubject;
+      const modalTitle = isEdit ? 'Chỉnh sửa môn học' : 'Thêm môn học mới';
+
+      const modal = document.createElement('div');
+      modal.style.cssText = `position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 2000; overflow-y: auto; padding: 20px;`;
+      
+      modal.innerHTML = `
+        <div class="rounded-2xl p-8 shadow-2xl w-full mx-4" style="background-color: ${surfaceColor}; max-width: 600px; max-height: 90vh; overflow-y: auto;">
+          <h2 class="font-bold mb-6 text-center" style="font-size: ${fontSize * 1.75}px; color: ${textColor};">${modalTitle}</h2>
+          
+          <form id="subjectForm">
+            <div class="mb-5">
+              <label class="block mb-2 font-medium" style="color: ${textColor}; font-size: ${fontSize * 0.875}px;">
+                Tên môn học <span style="color: red;">*</span>
+              </label>
+              <input type="text" id="subjectTitle" required
+                     class="w-full px-4 py-3 rounded-lg border-2"
+                     style="background-color: white; color: ${textColor}; border-color: ${primaryColor}; font-size: ${fontSize}px;"
+                     placeholder="Ví dụ: Vật lý, Hóa học, Sinh học..."
+                     value="${editSubject ? editSubject.title : ''}">
+            </div>
+
+            <div class="mb-5">
+              <label class="block mb-2 font-medium" style="color: ${textColor}; font-size: ${fontSize * 0.875}px;">
+                Mô tả
+              </label>
+              <textarea id="subjectDescription" rows="3"
+                        class="w-full px-4 py-3 rounded-lg border-2"
+                        style="background-color: white; color: ${textColor}; border-color: ${primaryColor}; font-size: ${fontSize}px;"
+placeholder="Mô tả ngắn về môn học...">${editSubject ? editSubject.description || '' : ''}</textarea>
+            </div>
+
+            <div class="mb-5">
+              <label class="block mb-3 font-medium" style="color: ${textColor}; font-size: ${fontSize * 0.875}px;">
+                Chọn biểu tượng <span style="color: red;">*</span>
+              </label>
+              <div class="icon-selector-wrapper">
+                <button type="button" class="scroll-btn scroll-btn-up" id="scrollUpBtn">▲</button>
+                <div class="icon-selector-container" id="iconSelectorContainer">
+                  <div class="icon-selector">
+                    ${SUBJECT_ICONS.map(icon => `
+                      <div class="icon-option ${editSubject && editSubject.icon === icon ? 'selected' : ''}" 
+                           data-icon="${icon}">${icon}</div>
+                    `).join('')}
+                  </div>
+                </div>
+                <button type="button" class="scroll-btn scroll-btn-down" id="scrollDownBtn">▼</button>
+              </div>
+              <input type="hidden" id="selectedIcon" value="${editSubject ? editSubject.icon || '📖' : '📖'}">
+            </div>
+
+            <div class="flex gap-3 mt-8">
+              <button type="button" id="cancelBtn" class="flex-1 btn-primary rounded-lg px-6 py-3 font-semibold"
+                      style="background-color: #6b7280; color: white; font-size: ${fontSize * 1.125}px;">
+                H���Y
+              </button>
+              <button type="submit" id="submitBtn" class="flex-1 btn-primary rounded-lg px-6 py-3 font-semibold"
+                      style="background-color: ${primaryColor}; color: white; font-size: ${fontSize * 1.125}px;">
+                ${isEdit ? 'CẬP NHẬT' : 'THÊM'}
+              </button>
+            </div>
+          </form>
+        </div>
+      `;
+
+      document.body.appendChild(modal);
+
+      const scrollUpBtn = modal.querySelector('#scrollUpBtn');
+      const scrollDownBtn = modal.querySelector('#scrollDownBtn');
+      const iconContainer = modal.querySelector('#iconSelectorContainer');
+
+      scrollUpBtn.addEventListener('click', () => {
+        iconContainer.scrollBy({ top: -100, behavior: 'smooth' });
+      });
+
+      scrollDownBtn.addEventListener('click', () => {
+        iconContainer.scrollBy({ top: 100, behavior: 'smooth' });
+      });
+
+      modal.querySelectorAll('.icon-option').forEach(option => {
+        option.addEventListener('click', () => {
+          modal.querySelectorAll('.icon-option').forEach(opt => opt.classList.remove('selected'));
+          option.classList.add('selected');
+          modal.querySelector('#selectedIcon').value = option.dataset.icon;
+        });
+      });
+
+      modal.querySelector('#cancelBtn').addEventListener('click', () => {
+        document.body.removeChild(modal);
+      });
+
+      modal.querySelector('#subjectForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+const title = modal.querySelector('#subjectTitle').value.trim();
+        const description = modal.querySelector('#subjectDescription').value.trim();
+        const icon = modal.querySelector('#selectedIcon').value;
+        const submitBtn = modal.querySelector('#submitBtn');
+
+        if (!title || !icon) return;
+
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.innerHTML = '<div class="loading-spinner mx-auto"></div>';
+        }
+
+        const maxOrder = Math.max(0, ...allData.filter(item => item.type === 'subject').map(item => item.order || 0));
+
+        const subjectData = {
+          id: editSubject ? editSubject.id : `subject_${Date.now()}`,
+          type: 'subject',
+          title,
+          description,
+          icon,
+          order: editSubject ? editSubject.order : maxOrder + 1
+        };
+
+        let result;
+        if (isEdit) {
+          result = await window.dataSdk.update({ ...subjectData, __backendId: editSubject.__backendId });
+        } else {
+          result = await window.dataSdk.create(subjectData);
+        }
+
+        if (result.isOk) {
+          document.body.removeChild(modal);
+        } else {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = isEdit ? 'CẬP NHẬT' : 'THÊM';
+          }
+        }
+      });
+    }
+
+    function showGradeModal(editGrade = null) {
+      const config = getConfig();
+      const surfaceColor = config.surface_color || defaultConfig.surface_color;
+      const textColor = config.text_color || defaultConfig.text_color;
+      const primaryColor = config.primary_action_color || defaultConfig.primary_action_color;
+      const fontSize = config.font_size || defaultConfig.font_size;
+
+      const isEdit = !!editGrade;
+      const modalTitle = isEdit ? 'Chỉnh sửa khối học' : 'Thêm khối h���c mới';
+
+      const modal = document.createElement('div');
+      modal.style.cssText = `position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 2000; padding: 20px;`;
+      
+      modal.innerHTML = `
+        <div class="rounded-2xl p-8 shadow-2xl w-full mx-4" style="background-color: ${surfaceColor}; max-width: 600px;">
+          <h2 class="font-bold mb-6 text-center" style="font-size: ${fontSize * 1.75}px; color: ${textColor};">${modalTitle}</h2>
+          
+          <form id="gradeForm">
+            <div class="mb-5">
+              <label class="block mb-2 font-medium" style="color: ${textColor}; font-size: ${fontSize * 0.875}px;">
+                Tên khối học <span style="color: red;">*</span>
+              </label>
+              <input type="text" id="gradeTitle" required
+                     class="w-full px-4 py-3 rounded-lg border-2"
+                     style="background-color: white; color: ${textColor}; border-color: ${primaryColor}; font-size: ${fontSize}px;"
+placeholder="Ví dụ: Khối 10, Khối 11, Khối 12..."
+                     value="${editGrade ? editGrade.title : ''}">
+            </div>
+
+            <div class="mb-5">
+              <label class="block mb-2 font-medium" style="color: ${textColor}; font-size: ${fontSize * 0.875}px;">
+                Mô tả
+              </label>
+              <textarea id="gradeDescription" rows="3"
+                        class="w-full px-4 py-3 rounded-lg border-2"
+                        style="background-color: white; color: ${textColor}; border-color: ${primaryColor}; font-size: ${fontSize}px;"
+                        placeholder="Mô tả về khối học...">${editGrade ? editGrade.description || '' : ''}</textarea>
+            </div>
+
+            <div class="flex gap-3 mt-8">
+              <button type="button" id="cancelBtn" class="flex-1 btn-primary rounded-lg px-6 py-3 font-semibold"
+                      style="background-color: #6b7280; color: white; font-size: ${fontSize * 1.125}px;">
+                HỦY
+              </button>
+              <button type="submit" id="submitBtn" class="flex-1 btn-primary rounded-lg px-6 py-3 font-semibold"
+                      style="background-color: ${primaryColor}; color: white; font-size: ${fontSize * 1.125}px;">
+                ${isEdit ? 'CẬP NHẬT' : 'THÊM'}
+              </button>
+            </div>
+          </form>
+        </div>
+      `;
+
+      document.body.appendChild(modal);
+
+      modal.querySelector('#cancelBtn').addEventListener('click', () => {
+        document.body.removeChild(modal);
+      });
+
+      modal.querySelector('#gradeForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const title = modal.querySelector('#gradeTitle').value.trim();
+        const description = modal.querySelector('#gradeDescription').value.trim();
+        const submitBtn = modal.querySelector('#submitBtn');
+
+        if (!title) return;
+
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.innerHTML = '<div class="loading-spinner mx-auto"></div>';
+        }
+
+        const maxOrder = Math.max(0, ...allData.filter(item => item.type === 'grade' && item.subject_id === currentSubjectId).map(item => item.order || 0));
+
+        const gradeData = {
+          id: editGrade ? editGrade.id : `grade_${Date.now()}`,
+          type: 'grade',
+          subject_id: currentSubjectId,
+          title,
+          description,
+          order: editGrade ? editGrade.order : maxOrder + 1
+        };
+
+        let result;
+        if (isEdit) {
+          result = await window.dataSdk.update({ ...gradeData, __backendId: editGrade.__backendId });
+        } else {
+          result = await window.dataSdk.create(gradeData);
+        }
+
+        if (result.isOk) {
+          document.body.removeChild(modal);
+        } else {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = isEdit ? 'CẬP NHẬT' : 'THÊM';
+          }
+}
+      });
+    }
+
+    function showChapterModal(editChapter = null) {
+      const config = getConfig();
+      const surfaceColor = config.surface_color || defaultConfig.surface_color;
+      const textColor = config.text_color || defaultConfig.text_color;
+      const primaryColor = config.primary_action_color || defaultConfig.primary_action_color;
+      const fontSize = config.font_size || defaultConfig.font_size;
+
+      const isEdit = !!editChapter;
+      const modalTitle = isEdit ? 'Chỉnh sửa chương học' : 'Thêm chương học mới';
+
+      const modal = document.createElement('div');
+      modal.style.cssText = `position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 2000; padding: 20px;`;
+      
+      modal.innerHTML = `
+        <div class="rounded-2xl p-8 shadow-2xl w-full mx-4" style="background-color: ${surfaceColor}; max-width: 600px;">
+          <h2 class="font-bold mb-6 text-center" style="font-size: ${fontSize * 1.75}px; color: ${textColor};">${modalTitle}</h2>
+          
+          <form id="chapterForm">
+            <div class="mb-5">
+              <label class="block mb-2 font-medium" style="color: ${textColor}; font-size: ${fontSize * 0.875}px;">
+                Tên chương <span style="color: red;">*</span>
+              </label>
+              <input type="text" id="chapterTitle" required
+                     class="w-full px-4 py-3 rounded-lg border-2"
+                     style="background-color: white; color: ${textColor}; border-color: ${primaryColor}; font-size: ${fontSize}px;"
+                     placeholder="Ví dụ: Động học chất điểm, Động lực học..."
+                     value="${editChapter ? editChapter.title : ''}">
+            </div>
+
+            <div class="mb-5">
+              <label class="block mb-2 font-medium" style="color: ${textColor}; font-size: ${fontSize * 0.875}px;">
+                Mô tả
+              </label>
+              <textarea id="chapterDescription" rows="3"
+                        class="w-full px-4 py-3 rounded-lg border-2"
+                        style="background-color: white; color: ${textColor}; border-color: ${primaryColor}; font-size: ${fontSize}px;"
+                        placeholder="Mô tả về chương học...">${editChapter ? editChapter.description || '' : ''}</textarea>
+            </div>
+
+            <div class="flex gap-3 mt-8">
+              <button type="button" id="cancelBtn" class="flex-1 btn-primary rounded-lg px-6 py-3 font-semibold"
+                      style="background-color: #6b7280; color: white; font-size: ${fontSize * 1.125}px;">
+                HỦY
+              </button>
+              <button type="submit" id="submitBtn" class="flex-1 btn-primary rounded-lg px-6 py-3 font-semibold"
+                      style="background-color: ${primaryColor}; color: white; font-size: ${fontSize * 1.125}px;">
+                ${isEdit ? 'CẬP NHẬT' : 'THÊM'}
+              </button>
+</div>
+          </form>
+        </div>
+      `;
+
+      document.body.appendChild(modal);
+
+      modal.querySelector('#cancelBtn').addEventListener('click', () => {
+        document.body.removeChild(modal);
+      });
+
+      modal.querySelector('#chapterForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const title = modal.querySelector('#chapterTitle').value.trim();
+        const description = modal.querySelector('#chapterDescription').value.trim();
+        const submitBtn = modal.querySelector('#submitBtn');
+
+        if (!title) return;
+
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.innerHTML = '<div class="loading-spinner mx-auto"></div>';
+        }
+
+        const maxOrder = Math.max(0, ...allData.filter(item => item.type === 'chapter' && item.grade_id === currentGradeId).map(item => item.order || 0));
+
+        const chapterData = {
+          id: editChapter ? editChapter.id : `chapter_${Date.now()}`,
+          type: 'chapter',
+          grade_id: currentGradeId,
+          title,
+          description,
+          order: editChapter ? editChapter.order : maxOrder + 1
+        };
+
+        let result;
+        if (isEdit) {
+          result = await window.dataSdk.update({ ...chapterData, __backendId: editChapter.__backendId });
+        } else {
+          result = await window.dataSdk.create(chapterData);
+        }
+
+        if (result.isOk) {
+          document.body.removeChild(modal);
+        } else {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = isEdit ? 'CẬP NHẬT' : 'THÊM';
+          }
+        }
+      });
+    }
+
+    function showLessonModal(editLesson = null) {
+      const config = getConfig();
+      const surfaceColor = config.surface_color || defaultConfig.surface_color;
+      const textColor = config.text_color || defaultConfig.text_color;
+      const primaryColor = config.primary_action_color || defaultConfig.primary_action_color;
+      const fontSize = config.font_size || defaultConfig.font_size;
+
+      const isEdit = !!editLesson;
+      const modalTitle = isEdit ? 'Chỉnh sửa bài học' : 'Thêm bài học mới';
+
+      const modal = document.createElement('div');
+      modal.style.cssText = `position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 2000; padding: 20px;`;
+      
+      modal.innerHTML = `
+        <div class="rounded-2xl p-8 shadow-2xl w-full mx-4" style="background-color: ${surfaceColor}; max-width: 600px;">
+          <h2 class="font-bold mb-6 text-center" style="font-size: ${fontSize * 1.75}px; color: ${textColor};">${modalTitle}</h2>
+          
+          <form id="lessonForm">
+            <div class="mb-5">
+              <label class="block mb-2 font-medium" style="color: ${textColor}; font-size: ${fontSize * 0.875}px;">
+                Tên bài học <span style="color: red;">*</span>
+              </label>
+<input type="text" id="lessonTitle" required
+                     class="w-full px-4 py-3 rounded-lg border-2"
+                     style="background-color: white; color: ${textColor}; border-color: ${primaryColor}; font-size: ${fontSize}px;"
+                     placeholder="Ví dụ: Chuyển động thẳng đều, Gia tốc..."
+                     value="${editLesson ? editLesson.title : ''}">
+            </div>
+
+            <div class="mb-5">
+              <label class="block mb-2 font-medium" style="color: ${textColor}; font-size: ${fontSize * 0.875}px;">
+                Mô tả
+              </label>
+              <textarea id="lessonDescription" rows="3"
+                        class="w-full px-4 py-3 rounded-lg border-2"
+                        style="background-color: white; color: ${textColor}; border-color: ${primaryColor}; font-size: ${fontSize}px;"
+                        placeholder="Mô tả về bài học...">${editLesson ? editLesson.description || '' : ''}</textarea>
+            </div>
+
+            <div class="flex gap-3 mt-8">
+              <button type="button" id="cancelBtn" class="flex-1 btn-primary rounded-lg px-6 py-3 font-semibold"
+                      style="background-color: #6b7280; color: white; font-size: ${fontSize * 1.125}px;">
+                HỦY
+              </button>
+              <button type="submit" id="submitBtn" class="flex-1 btn-primary rounded-lg px-6 py-3 font-semibold"
+                      style="background-color: ${primaryColor}; color: white; font-size: ${fontSize * 1.125}px;">
+                ${isEdit ? 'CẬP NHẬT' : 'THÊM'}
+              </button>
+            </div>
+          </form>
+        </div>
+      `;
+
+      document.body.appendChild(modal);
+
+      modal.querySelector('#cancelBtn').addEventListener('click', () => {
+        document.body.removeChild(modal);
+      });
+
+      modal.querySelector('#lessonForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const title = modal.querySelector('#lessonTitle').value.trim();
+        const description = modal.querySelector('#lessonDescription').value.trim();
+        const submitBtn = modal.querySelector('#submitBtn');
+
+        if (!title) return;
+
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.innerHTML = '<div class="loading-spinner mx-auto"></div>';
+        }
+
+        const maxOrder = Math.max(0, ...allData.filter(item => item.type === 'lesson' && item.chapter_id === currentChapterId).map(item => item.order || 0));
+
+        const lessonData = {
+          id: editLesson ? editLesson.id : `lesson_${Date.now()}`,
+          type: 'lesson',
+          chapter_id: currentChapterId,
+          title,
+          description,
+          order: editLesson ? editLesson.order : maxOrder + 1
+        };
+
+        let result;
+        if (isEdit) {
+          result = await window.dataSdk.update({ ...lessonData, __backendId: editLesson.__backendId });
+        } else {
+result = await window.dataSdk.create(lessonData);
+        }
+
+        if (result.isOk) {
+          document.body.removeChild(modal);
+        } else {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = isEdit ? 'CẬP NHẬT' : 'THÊM';
+          }
+        }
+      });
+    }
+
+    function showResourceModal(resourceType = 'chapter', editResource = null) {
+      const config = getConfig();
+      const surfaceColor = config.surface_color || defaultConfig.surface_color;
+      const textColor = config.text_color || defaultConfig.text_color;
+      const primaryColor = config.primary_action_color || defaultConfig.primary_action_color;
+      const fontSize = config.font_size || defaultConfig.font_size;
+
+      const isEdit = !!editResource;
+      const modalTitle = isEdit ? 'Chỉnh sửa học liệu' : 'Thêm học liệu mới';
+
+      const modal = document.createElement('div');
+      modal.style.cssText = `position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 2000; overflow-y: auto; padding: 20px;`;
+      
+      modal.innerHTML = `
+        <div class="rounded-2xl p-8 shadow-2xl w-full mx-4" style="background-color: ${surfaceColor}; max-width: 600px; max-height: 90vh; overflow-y: auto;">
+          <h2 class="font-bold mb-6 text-center" style="font-size: ${fontSize * 1.75}px; color: ${textColor};">${modalTitle}</h2>
+          
+          <form id="resourceForm">
+            <div class="mb-5">
+              <label class="block mb-2 font-medium" style="color: ${textColor}; font-size: ${fontSize * 0.875}px;">
+                Tên học liệu <span style="color: red;">*</span>
+              </label>
+              <input type="text" id="resourceTitle" required
+                     class="w-full px-4 py-3 rounded-lg border-2"
+                     style="background-color: white; color: ${textColor}; border-color: ${primaryColor}; font-size: ${fontSize}px;"
+                     placeholder="Ví dụ: Sách giáo khoa, Video bài giảng..."
+                     value="${editResource ? editResource.title : ''}">
+            </div>
+
+            <div class="mb-5">
+              <label class="block mb-2 font-medium" style="color: ${textColor}; font-size: ${fontSize * 0.875}px;">
+                Mô tả
+              </label>
+              <textarea id="resourceDescription" rows="3"
+                        class="w-full px-4 py-3 rounded-lg border-2"
+                        style="background-color: white; color: ${textColor}; border-color: ${primaryColor}; font-size: ${fontSize}px;"
+                        placeholder="Mô tả về học liệu...">${editResource ? editResource.description || '' : ''}</textarea>
+            </div>
+
+            <div class="mb-5">
+              <label class="block mb-2 font-medium" style="color: ${textColor}; font-size: ${fontSize * 0.875}px;">
+                Đường dẫn (URL) <span style="color: red;">*</span>
+              </label>
+<input type="url" id="resourceUrl" required
+                     class="w-full px-4 py-3 rounded-lg border-2"
+                     style="background-color: white; color: ${textColor}; border-color: ${primaryColor}; font-size: ${fontSize}px;"
+                     placeholder="https://example.com/resource"
+                     value="${editResource ? editResource.url || '' : ''}">
+            </div>
+
+            <div class="mb-5">
+              <label class="block mb-3 font-medium" style="color: ${textColor}; font-size: ${fontSize * 0.875}px;">
+                Chọn biểu tượng <span style="color: red;">*</span>
+              </label>
+              <div class="icon-selector-wrapper">
+                <button type="button" class="scroll-btn scroll-btn-up" id="scrollUpBtn">▲</button>
+                <div class="icon-selector-container" id="iconSelectorContainer">
+                  <div class="icon-selector">
+                    ${RESOURCE_ICONS.map(icon => `
+                      <div class="icon-option ${editResource && editResource.icon === icon ? 'selected' : ''}" 
+                           data-icon="${icon}">${icon}</div>
+                    `).join('')}
+                  </div>
+                </div>
+                <button type="button" class="scroll-btn scroll-btn-down" id="scrollDownBtn">▼</button>
+              </div>
+              <input type="hidden" id="selectedIcon" value="${editResource ? editResource.icon || '📚' : '📚'}">
+            </div>
+
+            <div class="mb-5">
+              <label class="block mb-3 font-medium" style="color: ${textColor}; font-size: ${fontSize * 0.875}px;">
+                Chọn màu <span style="color: red;">*</span>
+              </label>
+              <div class="grid grid-cols-5 gap-3">
+                ${RESOURCE_COLORS.map(color => `
+                  <div class="color-option cursor-pointer rounded-lg p-4 text-center border-2 transition-all ${editResource && editResource.color === color.value ? 'border-gray-800' : 'border-transparent'}"
+                       data-color="${color.value}"
+                       style="background: ${color.gradient};">
+                    <div class="text-white font-bold" style="font-size: ${fontSize * 0.75}px;">${color.name}</div>
+                  </div>
+                `).join('')}
+              </div>
+              <input type="hidden" id="selectedColor" value="${editResource ? editResource.color || RESOURCE_COLORS[0].value : RESOURCE_COLORS[0].value}">
+            </div>
+
+            <div class="flex gap-3 mt-8">
+              <button type="button" id="cancelBtn" class="flex-1 btn-primary rounded-lg px-6 py-3 font-semibold"
+                      style="background-color: #6b7280; color: white; font-size: ${fontSize * 1.125}px;">
+                HỦY
+              </button>
+              <button type="submit" id="submitBtn" class="flex-1 btn-primary rounded-lg px-6 py-3 font-semibold"
+style="background-color: ${primaryColor}; color: white; font-size: ${fontSize * 1.125}px;">
+                ${isEdit ? 'CẬP NHẬT' : 'THÊM'}
+              </button>
+            </div>
+          </form>
+        </div>
+      `;
+
+      document.body.appendChild(modal);
+
+      const scrollUpBtn = modal.querySelector('#scrollUpBtn');
+      const scrollDownBtn = modal.querySelector('#scrollDownBtn');
+      const iconContainer = modal.querySelector('#iconSelectorContainer');
+
+      scrollUpBtn.addEventListener('click', () => {
+        iconContainer.scrollBy({ top: -100, behavior: 'smooth' });
+      });
+
+      scrollDownBtn.addEventListener('click', () => {
+        iconContainer.scrollBy({ top: 100, behavior: 'smooth' });
+      });
+
+      modal.querySelectorAll('.icon-option').forEach(option => {
+        option.addEventListener('click', () => {
+          modal.querySelectorAll('.icon-option').forEach(opt => opt.classList.remove('selected'));
+          option.classList.add('selected');
+          modal.querySelector('#selectedIcon').value = option.dataset.icon;
+        });
+      });
+
+      modal.querySelectorAll('.color-option').forEach(option => {
+        option.addEventListener('click', () => {
+          modal.querySelectorAll('.color-option').forEach(opt => {
+            opt.classList.remove('border-gray-800');
+            opt.classList.add('border-transparent');
+          });
+          option.classList.remove('border-transparent');
+          option.classList.add('border-gray-800');
+          modal.querySelector('#selectedColor').value = option.dataset.color;
+        });
+      });
+
+      modal.querySelector('#cancelBtn').addEventListener('click', () => {
+        document.body.removeChild(modal);
+      });
+
+      modal.querySelector('#resourceForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const title = modal.querySelector('#resourceTitle').value.trim();
+        const description = modal.querySelector('#resourceDescription').value.trim();
+        const url = modal.querySelector('#resourceUrl').value.trim();
+        const icon = modal.querySelector('#selectedIcon').value;
+        const color = modal.querySelector('#selectedColor').value;
+        const submitBtn = modal.querySelector('#submitBtn');
+
+        if (!title || !url || !icon || !color) return;
+
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.innerHTML = '<div class="loading-spinner mx-auto"></div>';
+        }
+
+        const filterField = resourceType === 'chapter' ? 'chapter_id' : 'lesson_id';
+        const filterValue = resourceType === 'chapter' ? currentChapterId : currentLessonId;
+        const maxOrder = Math.max(0, ...allData.filter(item => item.type === 'resource' && item[filterField] === filterValue).map(item => item.order || 0));
+
+        const resourceData = {
+          id: editResource ? editResource.id : `resource_${Date.now()}`,
+          type: 'resource',
+[filterField]: filterValue,
+          title,
+          description,
+          url,
+          icon,
+          color,
+          order: editResource ? editResource.order : maxOrder + 1
+        };
+
+        let result;
+        if (isEdit) {
+          result = await window.dataSdk.update({ ...resourceData, __backendId: editResource.__backendId });
+        } else {
+          result = await window.dataSdk.create(resourceData);
+        }
+
+        if (result.isOk) {
+          document.body.removeChild(modal);
+        } else {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = isEdit ? 'CẬP NHẬT' : 'THÊM';
+          }
+        }
+      });
+    }
+
+    async function deleteItem(itemId, itemTypeName) {
+      const item = allData.find(i => i.id === itemId);
+      if (!item) return;
+
+      const config = getConfig();
+      const surfaceColor = config.surface_color || defaultConfig.surface_color;
+      const textColor = config.text_color || defaultConfig.text_color;
+      const primaryColor = config.primary_action_color || defaultConfig.primary_action_color;
+      const fontSize = config.font_size || defaultConfig.font_size;
+
+      const modal = document.createElement('div');
+      modal.style.cssText = `position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 2000;`;
+      
+      modal.innerHTML = `
+        <div class="rounded-2xl p-8 shadow-2xl max-w-md w-full mx-4" style="background-color: ${surfaceColor};">
+          <div class="text-center mb-6">
+            <div style="font-size: ${fontSize * 4}px; margin-bottom: 16px;">⚠️</div>
+            <h2 class="font-bold mb-4" style="font-size: ${fontSize * 1.5}px; color: ${textColor};">Xác nhận xóa</h2>
+            <p style="font-size: ${fontSize}px; color: ${textColor}; opacity: 0.8;">
+              Bạn có chắc chắn muốn xóa ${itemTypeName} "<strong>${item.title}</strong>" không?
+            </p>
+            <p class="mt-3" style="font-size: ${fontSize * 0.875}px; color: #ef4444;">
+              Hành động này không thể hoàn tác!
+            </p>
+          </div>
+
+          <div class="flex gap-3">
+            <button id="cancelDeleteBtn" class="flex-1 btn-primary rounded-lg px-6 py-3 font-semibold"
+                    style="background-color: #6b7280; color: white; font-size: ${fontSize * 1.125}px;">
+              HỦY
+            </button>
+            <button id="confirmDeleteBtn" class="flex-1 btn-primary rounded-lg px-6 py-3 font-semibold"
+                    style="background-color: #ef4444; color: white; font-size: ${fontSize * 1.125}px;">
+              XÓA
+            </button>
+          </div>
+        </div>
+      `;
+
+      document.body.appendChild(modal);
+
+      modal.querySelector('#cancelDeleteBtn').addEventListener('click', () => {
+        document.body.removeChild(modal);
+      });
+modal.querySelector('#confirmDeleteBtn').addEventListener('click', async () => {
+        const confirmBtn = modal.querySelector('#confirmDeleteBtn');
+        if (confirmBtn) {
+          confirmBtn.disabled = true;
+          confirmBtn.innerHTML = '<div class="loading-spinner mx-auto"></div>';
+        }
+
+        const result = await window.dataSdk.delete(item);
+        
+        if (result.isOk) {
+          document.body.removeChild(modal);
+        } else {
+          if (confirmBtn) {
+            confirmBtn.disabled = false;
+            confirmBtn.textContent = 'XÓA';
+          }
+        }
+      });
+    }
+    
+    initApp();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9c4d67442351e6aa',t:'MTc2OTU3MDk0NS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
